@@ -101,6 +101,7 @@ nav{
   position:fixed;top:0;left:0;right:0;z-index:100;
   display:flex;justify-content:space-between;align-items:center;
   padding:20px 32px;pointer-events:none;
+  transform:translateZ(0);backface-visibility:hidden;
 }
 nav > *{pointer-events:auto;}
 nav .brand{
@@ -154,7 +155,7 @@ nav .brand{
    HERO — Quest 3 stage
    ============================================================ */
 #hero{position:relative;height:300svh;min-height:680px;overflow:visible;}
-#hero .sticky-shell{position:sticky;top:0;height:100svh;overflow:hidden;}
+#hero .sticky-shell{position:sticky;top:0;height:100svh;overflow:hidden;will-change:transform;}
 #world{position:absolute;inset:0;z-index:0;}
 #hero .inner{
   position:relative;z-index:2;height:100%;
@@ -190,10 +191,15 @@ nav .brand{
 .h-tag i{font-style:normal;color:var(--mint);margin-right:7px;}
 .h-tag.t1{top:16%;left:5%;animation-delay:0s;}
 .h-tag.t2{top:70%;left:4%;animation-delay:1.8s;}
-.h-tag.t3{top:20%;right:21%;animation-delay:3.6s;}
+.h-tag.t3{top:20%;right:28%;animation-delay:3.6s;}
 .h-tag.t4{top:72%;right:5%;animation-delay:5.4s;}
 @keyframes tagFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-13px);}}
-@media(max-width:900px){.h-tag{display:none;}}
+@media(max-width:900px){
+  .h-tag.t1,.h-tag.t2{display:none;}
+  .h-tag.t3{top:auto;bottom:140px;right:auto;left:50%;transform:translateX(-50%);}
+  .h-tag.t4{top:auto;bottom:100px;right:auto;left:50%;transform:translateX(-50%);}
+}
+@media(max-width:600px){.h-tag{display:none;}}
 
 .h-title{
   font-family:var(--font-d);font-weight:600;
@@ -1484,9 +1490,16 @@ if (!isTouch){
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const pmat = new THREE.PointsMaterial({ size:0.03, vertexColors:true, transparent:true, opacity:0.6, depthWrite:false });
+  const pmat = new THREE.PointsMaterial({ size: isTouch ? 0.06 : 0.03, vertexColors:true, transparent:true, opacity:0.6, depthWrite:false, sizeAttenuation:true });
   const dust = new THREE.Points(geo, pmat);
   scene.add(dust);
+
+  /* scene transition colours for post-emerge */
+  const fogEnter    = new THREE.Color(0x0d0d14);
+  const fogInside   = new THREE.Color(0x08041a);
+  const ambColWhite = new THREE.Color(0xffffff);
+  const ambColViolet= new THREE.Color(0xc8b0ff);
+  const ambLight    = scene.children.find(c => c.isAmbientLight);
 
   const ring3d = new THREE.Mesh(
     new THREE.TorusGeometry(2.6, 0.006, 8, 120),
@@ -1504,6 +1517,17 @@ if (!isTouch){
     opacity:'0',transition:'opacity 0.08s'
   });
   document.body.appendChild(vigEl);
+
+  /* ---------- chromatic aberration — RGB split during dive ---------- */
+  const caEl = document.createElement('div');
+  Object.assign(caEl.style,{
+    position:'fixed',inset:'0',pointerEvents:'none',zIndex:'3',
+    mixBlendMode:'screen',opacity:'0',
+    background:'transparent',transition:'opacity 0.1s'
+  });
+  /* two offset color channels as pseudo elements via canvas copy are complex —
+     instead apply CSS filter directly to the Three.js canvas for the effect */
+  document.body.appendChild(caEl);
 
   /* ---------- motion: 4-phase scroll journey ---------- */
   let tmx = 0, tmy = 0, cmx = 0, cmy = 0, scrollP = 0;
@@ -1571,12 +1595,29 @@ if (!isTouch){
     const vigPeak = p < 0.5 ? 0 : (p < 0.75 ? Math.sin(p2 * Math.PI) : 0);
     vigEl.style.opacity = vigPeak * 0.94;
 
+    /* chromatic aberration on the canvas — peaks at dive entry */
+    const caStrength = Math.sin(sm(remap(p, 0.42, 0.68)) * Math.PI) * 3.5;
+    renderer.domElement.style.filter = caStrength > 0.05
+      ? `contrast(1.08) saturate(1.1) blur(${caStrength * 0.08}px)`
+      : '';
+
+    /* post-emerge scene transformation — deeper purple inside the world */
+    if(scene.fog){
+      scene.fog.color.lerpColors(fogEnter, fogInside, p3);
+      scene.fog.density = 0.045 + p3 * 0.015;
+    }
+    if(ambLight){
+      /* ambient warms to violet tint as you emerge inside */
+      ambLight.color.lerpColors(ambColWhite, ambColViolet, p3);
+      ambLight.intensity = 1.15 + p3 * 0.6;
+    }
+
     ring3d.rotation.z = t*0.1;
     ring3d.position.y = quest.position.y;
     ring3d.material.opacity = 0.45 * Math.max(0, 1 - p1*2);
     dust.rotation.y = t*0.02 + cmx*0.2;
-    /* particles fade out during dive, fade back in on emerge */
-    pmat.opacity = 0.6 * (1 - sm(remap(p, 0.45, 0.75)) + sm(remap(p, 0.75, 1.0)) * 0.6);
+    /* particles fade out during dive, fade back in on emerge with more opacity */
+    pmat.opacity = 0.6 * (1 - sm(remap(p, 0.45, 0.75)) + sm(remap(p, 0.75, 1.0)) * 0.85);
 
     /* hero text + HUD fade out entering, then page content takes over */
     const textFade = Math.max(0, 1 - sm(remap(p, 0.2, 0.55)));
