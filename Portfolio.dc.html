@@ -24,16 +24,16 @@
    TOKENS — "daylight VR viewport"
    ============================================================ */
 :root{
-  --bg:        #0D0D14;
-  --panel:     #16151F;
-  --ink:       #F0EBF8;
-  --muted:     #8B82A0;
-  --line:      rgba(240,235,248,0.10);
-  --violet:    #9B7DFF;
-  --coral:     #FF6B6B;
-  --mint:      #00FFC2;
+  --bg:        #07070F;
+  --panel:     #0F0E1A;
+  --ink:       #E8E0FF;
+  --muted:     #7A6FA0;
+  --line:      rgba(160,140,255,0.12);
+  --violet:    #7C4FFF;
+  --coral:     #FF4E6A;
+  --mint:      #00FFF0;
   --split-r:   rgba(255,60,60,0.75);
-  --split-c:   rgba(120,80,255,0.75);
+  --split-c:   rgba(0,255,240,0.75);
   --font-d: 'Unbounded', sans-serif;
   --font-b: 'Manrope', sans-serif;
   --font-m: 'JetBrains Mono', monospace;
@@ -61,10 +61,10 @@ button{background:none;border:none;cursor:pointer;}
 .grid-layer{
   position:fixed;inset:0;pointer-events:none;z-index:1;
   background-image:
-    linear-gradient(rgba(42,30,51,0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(42,30,51,0.045) 1px, transparent 1px);
-  background-size:72px 72px;
-  mask-image:radial-gradient(120% 100% at 50% 0%, #000 30%, transparent 100%);
+    linear-gradient(rgba(0,255,240,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,240,0.04) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(120% 100% at 50% 0%, #000 20%, transparent 100%);
 }
 .mono{font-family:var(--font-m);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;}
 
@@ -154,7 +154,7 @@ nav .brand{
 /* ============================================================
    HERO — Quest 3 stage
    ============================================================ */
-#hero{position:relative;height:300svh;min-height:680px;overflow:visible;}
+#hero{position:relative;height:180svh;min-height:680px;overflow:visible;}
 #hero .sticky-shell{position:sticky;top:0;height:100svh;overflow:hidden;will-change:transform;}
 #world{position:absolute;inset:0;z-index:0;}
 #hero .inner{
@@ -174,11 +174,11 @@ nav .brand{
 
 /* ambient glow + floating glass tags — hero depth */
 .h-glow{position:absolute;border-radius:50%;pointer-events:none;z-index:-1;}
-.h-glow.a{width:58vw;height:58vw;left:50%;top:44%;transform:translate(-50%,-50%);
-  background:radial-gradient(circle, rgba(155,125,255,0.15) 0%, transparent 62%);
+.h-glow.a{width:65vw;height:65vw;left:50%;top:44%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle, rgba(0,255,240,0.13) 0%, rgba(124,79,255,0.08) 45%, transparent 70%);
   animation:glowPulse 8s ease-in-out infinite;}
-.h-glow.b{width:36vw;height:36vw;left:63%;top:62%;transform:translate(-50%,-50%);
-  background:radial-gradient(circle, rgba(0,255,194,0.09) 0%, transparent 62%);
+.h-glow.b{width:40vw;height:40vw;left:65%;top:60%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle, rgba(124,79,255,0.14) 0%, transparent 62%);
   animation:glowPulse 11s ease-in-out 2s infinite;}
 @keyframes glowPulse{0%,100%{opacity:0.7;}50%{opacity:1;}}
 .h-tag{
@@ -1362,34 +1362,37 @@ if (!isTouch){
   const holder = document.getElementById('world');
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x0d0d14, 0.045);
-  const camera = new THREE.PerspectiveCamera(50, holder.clientWidth/holder.clientHeight, 0.1, 100);
-  camera.position.set(0, 0.4, 8.5);
+  const camera = new THREE.PerspectiveCamera(55, holder.clientWidth/holder.clientHeight, 0.1, 100);
+  camera.position.set(0, 0.4, 4.5);
 
   const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, alpha:true, powerPreference:'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1 : 1.5));
   renderer.setSize(holder.clientWidth, holder.clientHeight);
   holder.appendChild(renderer.domElement);
 
-  /* lights — soft studio */
-  scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  /* lights — dramatic VR studio */
+  scene.add(new THREE.AmbientLight(0xc8b0ff, 0.9));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2);
   key.position.set(3, 5, 6);
   scene.add(key);
-  const rim = new THREE.PointLight(0x7c5cff, 14, 20);
-  rim.position.set(-4, 1, 3);
-  scene.add(rim);
-  const rim2 = new THREE.PointLight(0xff6b3b, 8, 18);
-  rim2.position.set(4, -2, 2);
-  scene.add(rim2);
+  const rimCyan = new THREE.PointLight(0x00fff0, 18, 22);
+  rimCyan.position.set(-3, 0.5, 2);
+  scene.add(rimCyan);
+  const rimViolet = new THREE.PointLight(0x7c4fff, 14, 20);
+  rimViolet.position.set(4, 2, -2);
+  scene.add(rimViolet);
+  const rimCoral = new THREE.PointLight(0xff4e6a, 8, 16);
+  rimCoral.position.set(2, -2, 3);
+  scene.add(rimCoral);
 
   /* ---------- META QUEST 3 built from beveled shapes ---------- */
   let quest = new THREE.Group();
 
-  const white = new THREE.MeshStandardMaterial({ color: 0x1a1a28, roughness: 0.3, metalness: 0.02 });
-  const grey  = new THREE.MeshStandardMaterial({ color: 0x2a2838, roughness: 0.55 });
-  const dark  = new THREE.MeshStandardMaterial({ color: 0x1a1920, roughness: 0.65 });
-  const lensM = new THREE.MeshStandardMaterial({ color: 0x0d0c12, roughness: 0.12, metalness: 0.5 });
-  const strapM= new THREE.MeshStandardMaterial({ color: 0x252335, roughness: 0.85 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xd0cce8, roughness: 0.25, metalness: 0.15 });
+  const grey  = new THREE.MeshStandardMaterial({ color: 0x9890b8, roughness: 0.5,  metalness: 0.1  });
+  const dark  = new THREE.MeshStandardMaterial({ color: 0x3a3650, roughness: 0.6,  metalness: 0.05 });
+  const lensM = new THREE.MeshStandardMaterial({ color: 0x00fff0, roughness: 0.05, metalness: 0.9, emissive: 0x004040, emissiveIntensity: 0.4 });
+  const strapM= new THREE.MeshStandardMaterial({ color: 0x5a5475, roughness: 0.8,  metalness: 0.0  });
 
   /* rounded-rectangle helper */
   function roundedRect(w, h, r){
@@ -1495,10 +1498,10 @@ if (!isTouch){
   scene.add(dust);
 
   /* scene transition colours for post-emerge */
-  const fogEnter    = new THREE.Color(0x0d0d14);
-  const fogInside   = new THREE.Color(0x08041a);
-  const ambColWhite = new THREE.Color(0xffffff);
-  const ambColViolet= new THREE.Color(0xc8b0ff);
+  const fogEnter    = new THREE.Color(0x07070f);
+  const fogInside   = new THREE.Color(0x04021a);
+  const ambColBase  = new THREE.Color(0xc8b0ff);
+  const ambColInside= new THREE.Color(0x9060ff);
   const ambLight    = scene.children.find(c => c.isAmbientLight);
 
   const ring3d = new THREE.Mesh(
@@ -1574,20 +1577,20 @@ if (!isTouch){
     /* camera journey across all 4 phases */
     let camZ, camFov;
     if (p < 0.5){
-      /* phases 0+1: approach from 8.5 to 1.5 */
-      camZ   = 8.5 - p1 * 7.0;
-      camFov = 50;
+      /* phases 0+1: headset turns to face — camera holds close at z=4.5 */
+      camZ   = 4.5 - p1 * 3.2;   /* drifts from 4.5 → 1.3 during approach */
+      camFov = 55 - p1 * 5;       /* slight zoom */
     } else if (p < 0.75){
-      /* phase 2: dive from 1.5 through the headset to -1.0 */
-      camZ   = 1.5 - p2 * 2.5;
-      camFov = 50 + p2 * 34;   /* FOV widens like a fisheye lens */
+      /* phase 2: dive from 1.3 through the visor to -0.8 */
+      camZ   = 1.3 - p2 * 2.1;
+      camFov = 50 + p2 * 38;      /* wide fisheye at peak dive */
     } else {
-      /* phase 3: emerge — pull back to 4.5 as world is revealed */
-      camZ   = -1.0 + p3 * 5.5;
-      camFov = 84  - p3 * 34;   /* FOV normalises */
+      /* phase 3: emerge — pull back to 4.0, FOV normalises */
+      camZ   = -0.8 + p3 * 4.8;
+      camFov = 88  - p3 * 33;
     }
     camera.position.z = camZ;
-    camera.position.y = 0.4 + sm(remap(p, 0.5, 0.75)) * 0.5 - p3 * 0.3;
+    camera.position.y = 0.4 + sm(remap(p, 0.5, 0.75)) * 0.4 - p3 * 0.2;
     camera.fov = camFov;
     camera.updateProjectionMatrix();
 
@@ -1607,8 +1610,7 @@ if (!isTouch){
       scene.fog.density = 0.045 + p3 * 0.015;
     }
     if(ambLight){
-      /* ambient warms to violet tint as you emerge inside */
-      ambLight.color.lerpColors(ambColWhite, ambColViolet, p3);
+      ambLight.color.lerpColors(ambColBase, ambColInside, p3);
       ambLight.intensity = 1.15 + p3 * 0.6;
     }
 
