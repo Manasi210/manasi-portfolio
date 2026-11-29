@@ -156,17 +156,18 @@ nav .brand{
    ============================================================ */
 #scan-hero{
   position:absolute;inset:0;z-index:1;
-  display:flex;align-items:flex-end;justify-content:center;
+  display:flex;align-items:flex-end;justify-content:flex-end;
   overflow:hidden;pointer-events:none;
+  padding-right:clamp(40px,6vw,120px);
 }
 .scan-wrap{
   position:relative;display:inline-flex;align-items:flex-end;
-  height:clamp(360px,80svh,860px);margin-right:clamp(0px,8vw,180px);
+  height:clamp(420px,92svh,960px);
 }
 #scanPhoto{
-  height:100%;width:auto;
+  height:100%;width:auto;max-width:clamp(220px,36vw,480px);
   object-fit:contain;object-position:bottom center;
-  filter:drop-shadow(0 0 40px rgba(255,79,139,0.3)) saturate(0.9) brightness(1.0);
+  filter:drop-shadow(0 0 60px rgba(255,79,139,0.4)) drop-shadow(0 0 120px rgba(255,79,139,0.15)) saturate(0.88) brightness(1.05);
   position:relative;z-index:2;
   display:block;
 }
@@ -203,14 +204,21 @@ nav .brand{
     linear-gradient(rgba(255,79,139,0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255,79,139,0.06) 1px, transparent 1px);
   background-size:28px 28px;
-  mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0.6) 60%, transparent 100%);
-  -webkit-mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0.6) 60%, transparent 100%);
+  mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5) 100%);
+  -webkit-mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5) 100%);
 }
+/* fill the top-left hero void with a portrait glow bloom */
+#scan-hero::before{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:60%;
+  background:radial-gradient(ellipse 60% 80% at 70% 40%, rgba(255,79,139,0.08) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+#playerCard{display:none;}
 #hero .inner{
   position:relative;z-index:2;height:100%;
   display:flex;flex-direction:column;justify-content:flex-end;
-  padding:0 clamp(200px,20vw,320px) 46px 32px;pointer-events:none;
-  background:linear-gradient(to top, rgba(13,5,9,0.92) 0%, rgba(13,5,9,0.45) 40%, transparent 65%);
+  padding:0 clamp(240px,34vw,540px) 46px 32px;pointer-events:none;
+  background:linear-gradient(to top, rgba(13,5,9,0.95) 0%, rgba(13,5,9,0.5) 35%, transparent 60%);
 }
 #hero .inner a,#hero .inner .scroll-cue{pointer-events:auto;}
 .hud{position:absolute;z-index:2;font-family:var(--font-m);font-size:10px;letter-spacing:0.16em;color:var(--muted);text-transform:uppercase;}
