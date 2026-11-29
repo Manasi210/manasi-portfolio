@@ -21,19 +21,19 @@
 
 <style>
 /* ============================================================
-   TOKENS — "Forest Protocol"
+   TOKENS — "Velvet Rose"
    ============================================================ */
 :root{
-  --bg:        #060E0B;
-  --panel:     #0A1510;
-  --ink:       #D4F5E0;
-  --muted:     #5A8A6A;
-  --line:      rgba(0,255,159,0.10);
-  --violet:    #00FF9F;
-  --coral:     #C84B31;
-  --mint:      #00FF9F;
-  --split-r:   rgba(200,75,49,0.75);
-  --split-c:   rgba(0,255,159,0.75);
+  --bg:        #0D0509;
+  --panel:     #1A080F;
+  --ink:       #FFE8F0;
+  --muted:     #8A6070;
+  --line:      rgba(255,100,150,0.10);
+  --violet:    #FF4F8B;
+  --coral:     #FFB347;
+  --mint:      #FF4F8B;
+  --split-r:   rgba(255,79,139,0.75);
+  --split-c:   rgba(255,179,71,0.75);
   --font-d: 'Unbounded', sans-serif;
   --font-b: 'Manrope', sans-serif;
   --font-m: 'JetBrains Mono', monospace;
@@ -61,8 +61,8 @@ button{background:none;border:none;cursor:pointer;}
 .grid-layer{
   position:fixed;inset:0;pointer-events:none;z-index:1;
   background-image:
-    linear-gradient(rgba(0,255,159,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,255,159,0.04) 1px, transparent 1px);
+    linear-gradient(rgba(255,79,139,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,79,139,0.04) 1px, transparent 1px);
   background-size:60px 60px;
   mask-image:radial-gradient(120% 100% at 50% 0%, #000 20%, transparent 100%);
 }
@@ -175,10 +175,10 @@ nav .brand{
 /* ambient glow + floating glass tags — hero depth */
 .h-glow{position:absolute;border-radius:50%;pointer-events:none;z-index:-1;}
 .h-glow.a{width:65vw;height:65vw;left:50%;top:44%;transform:translate(-50%,-50%);
-  background:radial-gradient(circle, rgba(0,255,159,0.13) 0%, rgba(0,180,80,0.08) 45%, transparent 70%);
+  background:radial-gradient(circle, rgba(255,79,139,0.15) 0%, rgba(200,30,80,0.08) 45%, transparent 70%);
   animation:glowPulse 8s ease-in-out infinite;}
 .h-glow.b{width:40vw;height:40vw;left:65%;top:60%;transform:translate(-50%,-50%);
-  background:radial-gradient(circle, rgba(200,75,49,0.14) 0%, transparent 62%);
+  background:radial-gradient(circle, rgba(255,179,71,0.14) 0%, transparent 62%);
   animation:glowPulse 11s ease-in-out 2s infinite;}
 @keyframes glowPulse{0%,100%{opacity:0.7;}50%{opacity:1;}}
 .h-tag{
@@ -1361,38 +1361,42 @@ if (!isTouch){
   if (!window.THREE) return;
   const holder = document.getElementById('world');
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x060e0b, 0.045);
+  scene.fog = new THREE.FogExp2(0x0d0509, 0.045);
   const camera = new THREE.PerspectiveCamera(55, holder.clientWidth/holder.clientHeight, 0.1, 100);
   camera.position.set(0, 0.4, 4.5);
 
   const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, alpha:true, powerPreference:'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1 : 1.5));
-  renderer.setSize(holder.clientWidth, holder.clientHeight);
+  const _w = holder.clientWidth  || innerWidth;
+  const _h = holder.clientHeight || innerHeight;
+  renderer.setSize(_w, _h);
+  camera.aspect = _w / _h;
+  camera.updateProjectionMatrix();
   holder.appendChild(renderer.domElement);
 
   /* lights — dramatic VR studio */
-  scene.add(new THREE.AmbientLight(0x80ffb8, 0.9));
-  const key = new THREE.DirectionalLight(0xd4f5e0, 2.2);
+  scene.add(new THREE.AmbientLight(0xffd6e8, 1.0));
+  const key = new THREE.DirectionalLight(0xfff0f5, 2.4);
   key.position.set(3, 5, 6);
   scene.add(key);
-  const rimGreen = new THREE.PointLight(0x00ff9f, 18, 22);
-  rimGreen.position.set(-3, 0.5, 2);
-  scene.add(rimGreen);
-  const rimRust = new THREE.PointLight(0xc84b31, 14, 20);
-  rimRust.position.set(4, 2, -2);
-  scene.add(rimRust);
-  const rimWarm = new THREE.PointLight(0xff8c42, 8, 16);
-  rimWarm.position.set(2, -2, 3);
-  scene.add(rimWarm);
+  const rimPink = new THREE.PointLight(0xff4f8b, 20, 22);
+  rimPink.position.set(-3, 0.5, 2);
+  scene.add(rimPink);
+  const rimGold = new THREE.PointLight(0xffb347, 14, 20);
+  rimGold.position.set(4, 2, -2);
+  scene.add(rimGold);
+  const rimDeep = new THREE.PointLight(0xff0055, 10, 16);
+  rimDeep.position.set(2, -2, 3);
+  scene.add(rimDeep);
 
   /* ---------- META QUEST 3 built from beveled shapes ---------- */
   let quest = new THREE.Group();
 
-  const white = new THREE.MeshStandardMaterial({ color: 0xc8e8d0, roughness: 0.25, metalness: 0.15 });
-  const grey  = new THREE.MeshStandardMaterial({ color: 0x7aaa88, roughness: 0.5,  metalness: 0.1  });
-  const dark  = new THREE.MeshStandardMaterial({ color: 0x1a3025, roughness: 0.6,  metalness: 0.05 });
-  const lensM = new THREE.MeshStandardMaterial({ color: 0x00ff9f, roughness: 0.05, metalness: 0.9, emissive: 0x003820, emissiveIntensity: 0.5 });
-  const strapM= new THREE.MeshStandardMaterial({ color: 0x2a4535, roughness: 0.8,  metalness: 0.0  });
+  const white = new THREE.MeshStandardMaterial({ color: 0xf0d8e0, roughness: 0.20, metalness: 0.18 });
+  const grey  = new THREE.MeshStandardMaterial({ color: 0xc090a8, roughness: 0.45, metalness: 0.12 });
+  const dark  = new THREE.MeshStandardMaterial({ color: 0x3d1525, roughness: 0.6,  metalness: 0.05 });
+  const lensM = new THREE.MeshStandardMaterial({ color: 0xff4f8b, roughness: 0.05, metalness: 0.9, emissive: 0x8b0030, emissiveIntensity: 0.6 });
+  const strapM= new THREE.MeshStandardMaterial({ color: 0x5a2535, roughness: 0.75, metalness: 0.0  });
 
   /* rounded-rectangle helper */
   function roundedRect(w, h, r){
@@ -1481,7 +1485,7 @@ if (!isTouch){
   const N = isTouch ? 800 : 2000;
   const pos = new Float32Array(N*3);
   const col = new Float32Array(N*3);
-  const cInk = new THREE.Color(0x2a1e33), cV = new THREE.Color(0x7c5cff), cC = new THREE.Color(0xff6b3b);
+  const cInk = new THREE.Color(0x2a0f1a), cV = new THREE.Color(0xff4f8b), cC = new THREE.Color(0xffb347);
   for (let i=0;i<N;i++){
     pos[i*3]   = (Math.random()-0.5)*22;
     pos[i*3+1] = (Math.random()-0.5)*12;
@@ -1498,15 +1502,15 @@ if (!isTouch){
   scene.add(dust);
 
   /* scene transition colours for post-emerge */
-  const fogEnter    = new THREE.Color(0x060e0b);
-  const fogInside   = new THREE.Color(0x021a0a);
-  const ambColBase  = new THREE.Color(0x80ffb8);
-  const ambColInside= new THREE.Color(0x00ff9f);
+  const fogEnter    = new THREE.Color(0x0d0509);
+  const fogInside   = new THREE.Color(0x1a0010);
+  const ambColBase  = new THREE.Color(0xffd6e8);
+  const ambColInside= new THREE.Color(0xff4f8b);
   const ambLight    = scene.children.find(c => c.isAmbientLight);
 
   const ring3d = new THREE.Mesh(
     new THREE.TorusGeometry(2.6, 0.006, 8, 120),
-    new THREE.MeshBasicMaterial({ color: 0x7c5cff, transparent:true, opacity:0.45 })
+    new THREE.MeshBasicMaterial({ color: 0xff4f8b, transparent:true, opacity:0.45 })
   );
   ring3d.rotation.x = Math.PI/2.4;
   ring3d.position.y = 0.85;
