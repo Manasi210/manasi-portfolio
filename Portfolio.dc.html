@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 <title>Manasi Lodha — XR &amp; Gameplay Developer</title>
 <meta name="description" content="Manasi Lodha builds immersive worlds in Unity and Unreal Engine — full-body VR embodiment, AI-driven NPCs, and mixed reality. London, UK." />
 <link rel="icon" href="https://raw.githubusercontent.com/Manasi210/manasi-portfolio/main/assets/logo-circle.png" />
@@ -93,6 +101,7 @@ nav{
   position:fixed;top:0;left:0;right:0;z-index:100;
   display:flex;justify-content:space-between;align-items:center;
   padding:20px 32px;pointer-events:none;
+  transform:translateZ(0);backface-visibility:hidden;
 }
 nav > *{pointer-events:auto;}
 nav .brand{
@@ -145,7 +154,8 @@ nav .brand{
 /* ============================================================
    HERO — Quest 3 stage
    ============================================================ */
-#hero{position:relative;height:100svh;min-height:680px;overflow:hidden;}
+#hero{position:relative;height:300svh;min-height:680px;overflow:visible;}
+#hero .sticky-shell{position:sticky;top:0;height:100svh;overflow:hidden;will-change:transform;}
 #world{position:absolute;inset:0;z-index:0;}
 #hero .inner{
   position:relative;z-index:2;height:100%;
@@ -181,10 +191,15 @@ nav .brand{
 .h-tag i{font-style:normal;color:var(--mint);margin-right:7px;}
 .h-tag.t1{top:16%;left:5%;animation-delay:0s;}
 .h-tag.t2{top:70%;left:4%;animation-delay:1.8s;}
-.h-tag.t3{top:20%;right:21%;animation-delay:3.6s;}
+.h-tag.t3{top:20%;right:28%;animation-delay:3.6s;}
 .h-tag.t4{top:72%;right:5%;animation-delay:5.4s;}
 @keyframes tagFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-13px);}}
-@media(max-width:900px){.h-tag{display:none;}}
+@media(max-width:900px){
+  .h-tag.t1,.h-tag.t2{display:none;}
+  .h-tag.t3{top:auto;bottom:140px;right:auto;left:50%;transform:translateX(-50%);}
+  .h-tag.t4{top:auto;bottom:100px;right:auto;left:50%;transform:translateX(-50%);}
+}
+@media(max-width:600px){.h-tag{display:none;}}
 
 .h-title{
   font-family:var(--font-d);font-weight:600;
@@ -258,11 +273,11 @@ nav .brand{
    ============================================================ */
 .marquee{
   overflow:hidden;padding:16px 0;position:relative;z-index:2;
-  background:var(--ink);color:#F0EBF8;transform:rotate(-1.2deg) scale(1.02);
+  background:var(--violet);color:#fff;transform:rotate(-1.2deg) scale(1.02);
 }
 .marquee .track{display:flex;gap:52px;width:max-content;animation:scrollX 30s linear infinite;}
 .marquee:hover .track{animation-play-state:paused;}
-.marquee span{font-family:var(--font-m);font-size:12px;letter-spacing:0.18em;text-transform:uppercase;white-space:nowrap;}
+.marquee span{font-family:var(--font-m);font-size:12px;letter-spacing:0.18em;text-transform:uppercase;white-space:nowrap;color:#fff;}
 .marquee span::before{content:'✦';color:var(--coral);margin-right:52px;}
 @keyframes scrollX{to{transform:translateX(-50%);}}
 
@@ -705,7 +720,7 @@ footer a:hover{color:var(--violet);}
 <!-- GAME LAYER -->
 
 <nav>
-  <a class="brand" href="#hero">MANASI — VC</a>
+  <a class="brand" href="#hero">MANASI · XR</a>
   <button id="navMenu" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
 <div class="side-nav">
@@ -723,36 +738,38 @@ footer a:hover{color:var(--violet);}
 
 <!-- HERO -->
 <header id="hero">
-  <div id="world"></div>
+  <div class="sticky-shell">
+    <div id="world"></div>
 
-  <div class="hud tl"><span class="dot"></span>HEADSET ON · <b>PASSTHROUGH LIVE</b></div>
-  <div class="hud tr">GAMEPLAY &amp; XR DEVELOPER<br>UNITY / UNREAL · LONDON<br>BATTERY 100% · GUARDIAN OFF</div>
-  <div class="hud bl">LAT 51.5072° N · LON 0.1276° W<br>// SYS_STATUS: WORLD-BUILDING</div>
-  <div class="h-glow a" aria-hidden="true"></div>
-  <div class="h-glow b" aria-hidden="true"></div>
-  <span class="h-tag t1" aria-hidden="true"><i>◆</i>UNITY</span>
-  <span class="h-tag t2" aria-hidden="true"><i>◆</i>UNREAL ENGINE</span>
-  <span class="h-tag t3" aria-hidden="true"><i>◆</i>FULL-BODY IK</span>
-  <span class="h-tag t4" aria-hidden="true"><i>◆</i>AI NPCS</span>
+    <div class="hud tl"><span class="dot"></span>HEADSET ON · <b>PASSTHROUGH LIVE</b></div>
+    <div class="hud tr">GAMEPLAY &amp; XR DEVELOPER<br>UNITY / UNREAL · LONDON<br>BATTERY 100% · GUARDIAN OFF</div>
+    <div class="hud bl">LAT 51.5072° N · LON 0.1276° W<br>// SYS_STATUS: WORLD-BUILDING</div>
+    <div class="h-glow a" aria-hidden="true"></div>
+    <div class="h-glow b" aria-hidden="true"></div>
+    <span class="h-tag t1" aria-hidden="true"><i>◆</i>UNITY</span>
+    <span class="h-tag t2" aria-hidden="true"><i>◆</i>UNREAL ENGINE</span>
+    <span class="h-tag t3" aria-hidden="true"><i>◆</i>FULL-BODY IK</span>
+    <span class="h-tag t4" aria-hidden="true"><i>◆</i>AI NPCS</span>
 
-  <div id="heroFloatImg" aria-hidden="true"><img id="heroFloatPhoto" alt="Manasi Lodha"></div>
-  <div id="playerCard" aria-hidden="true">
-    <span class="pc-lvl">LVL 99</span>
-    <div class="photo"><img id="heroPhoto" alt="Manasi Lodha"></div>
-    <div class="pc-name">Manasi Lodha</div>
-    <div class="pc-role">Character selected · XR Dev</div>
-  </div>
+    <div id="heroFloatImg" aria-hidden="true"><img id="heroFloatPhoto" alt="Manasi Lodha"></div>
+    <div id="playerCard" aria-hidden="true">
+      <span class="pc-lvl">XR DEV</span>
+      <div class="photo"><img id="heroPhoto" alt="Manasi Lodha"></div>
+      <div class="pc-name">Manasi Lodha</div>
+      <div class="pc-role">Available for hire</div>
+    </div>
 
-  <div class="inner">
-    <h1 class="h-title" id="heroTitle">
-      <span class="row"><span class="aberrate">Put the headset on<span style="color:var(--coral)">.</span></span></span>
-      <span class="row indent"><span class="aberrate">I'll build the <span class="accent">world</span>.</span></span>
-    </h1>
-    <div class="h-sub">
-      <p class="rv">Hi, I'm <b>Manasi Lodha</b>. I build immersive experiences in Unreal Engine and Unity — AI-driven NPCs, full-body VR embodiment, and detailed real-time environments. Lecturer in game development in London. I use this tech to tell stories.</p>
-      <div class="scroll-cue rv">
-        <span class="mono">Enter world</span>
-        <div class="bar"></div>
+    <div class="inner">
+      <h1 class="h-title" id="heroTitle">
+        <span class="row"><span class="aberrate">Put the headset on<span style="color:var(--coral)">.</span></span></span>
+        <span class="row indent"><span class="aberrate">I'll build the <span class="accent">world</span>.</span></span>
+      </h1>
+      <div class="h-sub">
+        <p class="rv">Hi, I'm <b>Manasi Lodha</b>. I build immersive experiences in Unreal Engine and Unity — AI-driven NPCs, full-body VR embodiment, and detailed real-time environments. Lecturer in game development in London. I use this tech to tell stories.</p>
+        <div class="scroll-cue rv">
+          <span class="mono">Scroll to enter</span>
+          <div class="bar"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1366,7 +1383,7 @@ if (!isTouch){
   scene.add(rim2);
 
   /* ---------- META QUEST 3 built from beveled shapes ---------- */
-  const quest = new THREE.Group();
+  let quest = new THREE.Group();
 
   const white = new THREE.MeshStandardMaterial({ color: 0x1a1a28, roughness: 0.3, metalness: 0.02 });
   const grey  = new THREE.MeshStandardMaterial({ color: 0x2a2838, roughness: 0.55 });
@@ -1454,6 +1471,8 @@ if (!isTouch){
   quest.scale.setScalar(1.45);
   quest.position.set(0, 0.9, 0);
   scene.add(quest);
+  window._threeScene = scene;
+  window._questPlaceholder = quest;
 
   /* ---------- particle dust + gizmo ring ---------- */
   const N = isTouch ? 800 : 2000;
@@ -1471,9 +1490,16 @@ if (!isTouch){
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const pmat = new THREE.PointsMaterial({ size:0.03, vertexColors:true, transparent:true, opacity:0.6, depthWrite:false });
+  const pmat = new THREE.PointsMaterial({ size: isTouch ? 0.06 : 0.03, vertexColors:true, transparent:true, opacity:0.6, depthWrite:false, sizeAttenuation:true });
   const dust = new THREE.Points(geo, pmat);
   scene.add(dust);
+
+  /* scene transition colours for post-emerge */
+  const fogEnter    = new THREE.Color(0x0d0d14);
+  const fogInside   = new THREE.Color(0x08041a);
+  const ambColWhite = new THREE.Color(0xffffff);
+  const ambColViolet= new THREE.Color(0xc8b0ff);
+  const ambLight    = scene.children.find(c => c.isAmbientLight);
 
   const ring3d = new THREE.Mesh(
     new THREE.TorusGeometry(2.6, 0.006, 8, 120),
@@ -1483,7 +1509,27 @@ if (!isTouch){
   ring3d.position.y = 0.85;
   scene.add(ring3d);
 
-  /* ---------- motion: fly THROUGH the headset on scroll ---------- */
+  /* ---------- vignette overlay — "looking through lenses" ---------- */
+  const vigEl = document.createElement('div');
+  Object.assign(vigEl.style,{
+    position:'fixed',inset:'0',pointerEvents:'none',zIndex:'4',
+    background:'radial-gradient(ellipse 55% 42% at 50% 50%, transparent 0%, #000 100%)',
+    opacity:'0',transition:'opacity 0.08s'
+  });
+  document.body.appendChild(vigEl);
+
+  /* ---------- chromatic aberration — RGB split during dive ---------- */
+  const caEl = document.createElement('div');
+  Object.assign(caEl.style,{
+    position:'fixed',inset:'0',pointerEvents:'none',zIndex:'3',
+    mixBlendMode:'screen',opacity:'0',
+    background:'transparent',transition:'opacity 0.1s'
+  });
+  /* two offset color channels as pseudo elements via canvas copy are complex —
+     instead apply CSS filter directly to the Three.js canvas for the effect */
+  document.body.appendChild(caEl);
+
+  /* ---------- motion: 4-phase scroll journey ---------- */
   let tmx = 0, tmy = 0, cmx = 0, cmy = 0, scrollP = 0;
   if (!isTouch){
     addEventListener('mousemove', e=>{
@@ -1493,7 +1539,13 @@ if (!isTouch){
   }
   const heroInner = document.querySelector('#hero .inner');
   const heroHuds = document.querySelectorAll('#hero .hud, #playerCard');
-  addEventListener('scroll', ()=>{ scrollP = Math.min(1, scrollY / (innerHeight*0.9)); }, { passive:true });
+
+  function getScrollZone(){ return Math.max(1, (document.getElementById('hero').offsetHeight - innerHeight)); }
+  addEventListener('scroll', ()=>{ scrollP = Math.min(1, scrollY / getScrollZone()); }, { passive:true });
+
+  /* easing helpers */
+  function sm(x){ return x*x*(3-2*x); }
+  function remap(v,a,b){ return Math.max(0, Math.min(1, (v-a)/(b-a))); }
 
   const clock = new THREE.Clock();
   let running = true;
@@ -1503,31 +1555,77 @@ if (!isTouch){
     const t = clock.getElapsedTime();
     cmx += (tmx - cmx)*0.05; cmy += (tmy - cmy)*0.05;
 
-    /* ease scroll for the dive */
-    const s = scrollP*scrollP*(3-2*scrollP); /* smoothstep */
+    const p = scrollP;
+    /* per-phase progress (each 0→1 over its slice) */
+    const p0 = sm(remap(p, 0,    0.25));  /* float + idle */
+    const p1 = sm(remap(p, 0.25, 0.5 ));  /* headset turns to face you */
+    const p2 = sm(remap(p, 0.5,  0.75));  /* camera dives through lenses */
+    const p3 = sm(remap(p, 0.75, 1.0 ));  /* emerge + zoom back out */
 
-    /* the headset squares up to face you as you approach it,
-       cursor-follow fades out during the dive */
-    const follow = 1 - s;
-    quest.rotation.y = (cmx * 1.1 + Math.sin(t*0.5)*0.12) * follow;
-    quest.rotation.x = (cmy * 0.55 + Math.sin(t*0.8)*0.05) * follow;
-    quest.position.y = 0.9 + Math.sin(t*1.1)*0.12 * follow;
+    /* mouse-follow fades as you approach then returns after emerging */
+    const follow = 1 - p1 - p2 * (1 - p3);
+    quest.rotation.y = (cmx * 1.1 + Math.sin(t*0.5)*0.12) * Math.max(0, follow);
+    quest.rotation.x = (cmy * 0.55 + Math.sin(t*0.8)*0.05) * Math.max(0, follow);
+    quest.position.y = 0.9 + Math.sin(t*1.1)*0.12 * Math.max(0, 1 - p1);
 
-    /* camera dives from the studio right through the visor */
-    camera.position.z = 8.5 - s*9.6;          /* ends behind the lenses */
-    camera.position.y = 0.4 + s*0.5;          /* rises to eye level */
-    camera.fov = 50 + s*28;                    /* lens-warp on entry */
+    /* phase 1: headset slowly squares up to face camera */
+    quest.rotation.y += -quest.rotation.y * p1;
+
+    /* camera journey across all 4 phases */
+    let camZ, camFov;
+    if (p < 0.5){
+      /* phases 0+1: approach from 8.5 to 1.5 */
+      camZ   = 8.5 - p1 * 7.0;
+      camFov = 50;
+    } else if (p < 0.75){
+      /* phase 2: dive from 1.5 through the headset to -1.0 */
+      camZ   = 1.5 - p2 * 2.5;
+      camFov = 50 + p2 * 34;   /* FOV widens like a fisheye lens */
+    } else {
+      /* phase 3: emerge — pull back to 4.5 as world is revealed */
+      camZ   = -1.0 + p3 * 5.5;
+      camFov = 84  - p3 * 34;   /* FOV normalises */
+    }
+    camera.position.z = camZ;
+    camera.position.y = 0.4 + sm(remap(p, 0.5, 0.75)) * 0.5 - p3 * 0.3;
+    camera.fov = camFov;
     camera.updateProjectionMatrix();
+
+    /* vignette peaks at center of dive, gone on emerge */
+    const vigPeak = p < 0.5 ? 0 : (p < 0.75 ? Math.sin(p2 * Math.PI) : 0);
+    vigEl.style.opacity = vigPeak * 0.94;
+
+    /* chromatic aberration on the canvas — peaks at dive entry */
+    const caStrength = Math.sin(sm(remap(p, 0.42, 0.68)) * Math.PI) * 3.5;
+    renderer.domElement.style.filter = caStrength > 0.05
+      ? `contrast(1.08) saturate(1.1) blur(${caStrength * 0.08}px)`
+      : '';
+
+    /* post-emerge scene transformation — deeper purple inside the world */
+    if(scene.fog){
+      scene.fog.color.lerpColors(fogEnter, fogInside, p3);
+      scene.fog.density = 0.045 + p3 * 0.015;
+    }
+    if(ambLight){
+      /* ambient warms to violet tint as you emerge inside */
+      ambLight.color.lerpColors(ambColWhite, ambColViolet, p3);
+      ambLight.intensity = 1.15 + p3 * 0.6;
+    }
 
     ring3d.rotation.z = t*0.1;
     ring3d.position.y = quest.position.y;
-    ring3d.material.opacity = 0.45 * follow;
+    ring3d.material.opacity = 0.45 * Math.max(0, 1 - p1*2);
     dust.rotation.y = t*0.02 + cmx*0.2;
-    pmat.opacity = 0.6 * follow;
+    /* particles fade out during dive, fade back in on emerge with more opacity */
+    pmat.opacity = 0.6 * (1 - sm(remap(p, 0.45, 0.75)) + sm(remap(p, 0.75, 1.0)) * 0.85);
 
-    /* hero text + HUD fade as you enter the headset */
-    if (heroInner) heroInner.style.opacity = Math.max(0, 1 - s*1.6);
-    heroHuds.forEach(h=>h.style.opacity = Math.max(0, 1 - s*1.6));
+    /* hero text + HUD fade out entering, then page content takes over */
+    const textFade = Math.max(0, 1 - sm(remap(p, 0.2, 0.55)));
+    if (heroInner) heroInner.style.opacity = textFade;
+    heroHuds.forEach(h=>h.style.opacity = textFade);
+
+    /* swap in real GLTF model once loaded */
+    if(window._questModel){ quest = window._questModel; window._questModel = null; }
 
     renderer.render(scene, camera);
   }
@@ -1548,6 +1646,33 @@ if (!isTouch){
 })();
 
 runLoader();
+</script>
+
+<script type="module">
+/* Load the real Meta Quest 3 GLTF and swap it in once ready */
+(async function loadQuestModel(){
+  try {
+    const BASE = 'https://raw.githubusercontent.com/Manasi210/manasi-portfolio/main/';
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    new GLTFLoader().load(
+      BASE + 'assets/Meta%20Headset/scene.gltf',
+      (gltf) => {
+        const model = gltf.scene;
+        model.scale.setScalar(0.018);
+        model.position.set(0, 0.9, 0);
+        model.rotation.y = 0;
+        model.traverse(c => { if(c.isMesh){ c.castShadow=false; c.receiveShadow=false; }});
+        if(window._threeScene && window._questPlaceholder){
+          window._threeScene.remove(window._questPlaceholder);
+          window._threeScene.add(model);
+          window._questModel = model;
+        }
+      },
+      undefined,
+      () => { /* keep primitive geometry on error */ }
+    );
+  } catch(e){ /* importmap not supported — primitive stays */ }
+})();
 </script>
 </body>
 </html>
