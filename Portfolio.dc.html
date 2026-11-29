@@ -1543,8 +1543,10 @@ if (!isTouch){
   const heroInner = document.querySelector('#hero .inner');
   const heroHuds = document.querySelectorAll('#hero .hud, #playerCard');
 
+  let _heroScrollZone = 1;
   function getScrollZone(){ return Math.max(1, (document.getElementById('hero').offsetHeight - innerHeight)); }
-  addEventListener('scroll', ()=>{ scrollP = Math.min(1, scrollY / getScrollZone()); }, { passive:true });
+  _heroScrollZone = getScrollZone();
+  addEventListener('resize', ()=>{ _heroScrollZone = getScrollZone(); }, { passive:true });
 
   /* easing helpers */
   function sm(x){ return x*x*(3-2*x); }
@@ -1558,6 +1560,7 @@ if (!isTouch){
     const t = clock.getElapsedTime();
     cmx += (tmx - cmx)*0.05; cmy += (tmy - cmy)*0.05;
 
+    scrollP = Math.min(1, scrollY / _heroScrollZone);
     const p = scrollP;
     /* per-phase progress (each 0→1 over its slice) */
     const p0 = sm(remap(p, 0,    0.25));  /* float + idle */
