@@ -275,6 +275,68 @@ nav .brand{
 #reelVideo{width:100%;aspect-ratio:16/9;border-radius:16px;background:#000;box-shadow:0 30px 90px rgba(255,79,139,0.25);}
 
 /* ============================================================
+   ROOMS + TELEPORT
+   ============================================================ */
+html.rooms,html.rooms body{height:100%;overflow:hidden;}
+.room{position:fixed;inset:0;z-index:2;overflow-y:auto;overflow-x:hidden;display:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,79,139,0.4) transparent;}
+.room.on{display:block;}
+#room-1 #work,#room-2 #about,#room-3 #path{min-height:100svh;}
+#room-1{display:none;}
+#room-1.on{display:flex;flex-direction:column;}
+#room-1 #work{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:96px;padding-bottom:40px;}
+#room-1 #work .sec-head{margin-bottom:clamp(20px,4vh,48px);}
+#room-1 .marquee{flex-shrink:0;margin-bottom:84px;}
+#room-4 #contact{margin-top:96px;}
+.card{flex-basis:min(420px,80vw,calc((100svh - 400px) * 1.25));}
+@media(max-width:900px){ .room{padding-bottom:64px;} }
+#tp{position:fixed;inset:0;z-index:260;pointer-events:none;}
+#tpArc{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(255,79,139,0.9));}
+#tpRing{position:absolute;left:50%;top:74%;width:120px;height:34px;margin:-17px 0 0 -60px;border-radius:50%;
+  border:2px solid var(--coral);box-shadow:0 0 24px rgba(255,179,71,0.8),inset 0 0 18px rgba(255,179,71,0.5);opacity:0;transform:scale(0.4);}
+#tpBlink{position:absolute;inset:0;background:#050103;opacity:0;}
+#tpLabel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;}
+#tpLabel .mono{display:block;color:var(--violet);margin-bottom:10px;}
+#tpLabel b{font-family:var(--font-d);font-weight:600;font-size:clamp(28px,5vw,56px);text-transform:uppercase;color:var(--ink);letter-spacing:0.02em;}
+#roomHud{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;}
+.rh-pads{display:flex;gap:8px;pointer-events:auto;background:rgba(13,5,9,0.72);border:1px solid rgba(255,232,240,0.12);padding:6px;border-radius:99px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.rh-pads button{font-family:var(--font-m);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);padding:7px 12px;border-radius:99px;display:flex;align-items:center;gap:7px;transition:background 0.3s,color 0.3s;}
+.rh-pads button i{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;display:inline-block;}
+.rh-pads button.seen i{background:currentColor;}
+.rh-pads button:hover{color:var(--ink);}
+.rh-pads button.on{background:var(--violet);color:#fff;}
+.rh-hint{display:flex;align-items:center;gap:10px;color:var(--ink);opacity:0;transform:translateY(6px);transition:opacity 0.4s,transform 0.4s;order:-1;}
+.rh-hint.show{opacity:1;transform:none;}
+.rh-hint .mono{font-size:10px;color:var(--ink);background:rgba(13,5,9,0.72);padding:6px 12px;border-radius:99px;border:1px solid rgba(255,79,139,0.4);}
+.rh-arc{width:18px;height:18px;border-radius:50%;border:2px solid var(--coral);box-shadow:0 0 12px rgba(255,179,71,0.8);animation:rhPulse 1.4s ease-in-out infinite;}
+@keyframes rhPulse{0%,100%{transform:scale(0.8);opacity:0.6;}50%{transform:scale(1.1);opacity:1;}}
+.side-nav a.on{color:#fff;background:var(--violet);border-color:var(--violet);}
+@media(max-width:900px){
+  .rh-pads button span{display:none;}
+  .rh-pads button{padding:8px 9px;}
+  #roomHud{bottom:12px;}
+  #room-1 .marquee{margin-bottom:70px;}
+}
+/* desktop rail duplicates the pads */
+@media(min-width:901px){ .rh-pads{display:none;} }
+
+/* ============================================================
+   HEADSET BOOT
+   ============================================================ */
+#boot{position:fixed;inset:0;z-index:500;background:transparent;}
+#boot.gone{display:none;}
+.boot-screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  background:radial-gradient(60% 60% at 50% 50%,#2A0C1B 0%,#0D0509 70%);}
+.boot-screen::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,79,139,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,79,139,0.08) 1px,transparent 1px);background-size:40px 40px;}
+.boot-logo{position:relative;font-family:var(--font-d);font-weight:600;font-size:clamp(22px,3.4vw,40px);letter-spacing:0.08em;color:var(--ink);}
+.boot-logo span{color:var(--violet);margin:0 4px;}
+.boot-bar{position:relative;width:min(260px,50vw);height:3px;background:rgba(255,232,240,0.12);border-radius:3px;overflow:hidden;}
+.boot-bar span{position:absolute;inset:0;background:linear-gradient(90deg,var(--violet),var(--coral));transform-origin:0 50%;transform:scaleX(0);}
+.boot-status{position:relative;color:var(--muted);font-size:10px;}
+.boot-mask{position:absolute;inset:0;pointer-events:none;}
+#bootSkip{position:absolute;right:24px;bottom:22px;color:var(--muted);font-size:10px;border:1px solid rgba(255,232,240,0.2);padding:8px 14px;border-radius:99px;z-index:2;}
+#bootSkip:hover{color:#fff;border-color:var(--violet);}
+
+/* ============================================================
    MARQUEE
    ============================================================ */
 .marquee{
@@ -755,7 +817,8 @@ footer a:hover{color:var(--violet);}
   <a href="#contact">Contact</a>
 </div>
 
-<!-- HERO -->
+<!-- ROOMS: each section is a VR "room"; you teleport between them -->
+<div class="room" id="room-0" data-label="Lobby">
 <header id="hero">
   <div class="sticky-shell">
     <div id="heroVisual" aria-hidden="true">
@@ -796,12 +859,9 @@ footer a:hover{color:var(--violet);}
     </div>
   </div>
 </header>
-
-<!-- MARQUEE -->
-<div class="marquee" aria-hidden="true">
-  <div class="track" id="marqueeTrack"></div>
 </div>
 
+<div class="room" id="room-1" data-label="Worlds">
 <!-- WORK -->
 <section id="work">
   <div class="wrap">
@@ -822,6 +882,12 @@ footer a:hover{color:var(--violet);}
   </div>
 </section>
 
+<div class="marquee" aria-hidden="true">
+  <div class="track" id="marqueeTrack"></div>
+</div>
+</div>
+
+<div class="room" id="room-2" data-label="About">
 <!-- ABOUT -->
 <section id="about">
   <div class="wrap">
@@ -852,6 +918,9 @@ footer a:hover{color:var(--violet);}
   </div>
 </section>
 
+</div>
+
+<div class="room" id="room-3" data-label="Path">
 <!-- PATH -->
 <section id="path">
   <div class="wrap">
@@ -867,6 +936,9 @@ footer a:hover{color:var(--violet);}
   </div>
 </section>
 
+</div>
+
+<div class="room" id="room-4" data-label="Contact">
 <!-- CONTACT -->
 <section id="contact">
   <div class="cgrid">
@@ -901,7 +973,7 @@ footer a:hover{color:var(--violet);}
 
 <!-- KEYPAD -->
 <section id="keypad">
-  <span class="mono">// Shortcuts: press <b>W</b> <b>A</b> <b>P</b> <b>C</b> to teleport</span>
+  <span class="mono">// Shortcuts: <b>W</b> <b>A</b> <b>P</b> <b>C</b> teleport · <b>↓</b> next room</span>
   <div class="keys" id="keys"></div>
 </section>
 
@@ -913,11 +985,40 @@ footer a:hover{color:var(--violet);}
     <span>London, UK</span>
   </div>
 </footer>
+</div>
+
+<!-- TELEPORT LAYER -->
+<div id="tp" aria-hidden="true">
+  <svg id="tpArc" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="tpg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFB347"/><stop offset="1" stop-color="#FF4F8B"/></linearGradient></defs><path id="tpPath" d="" fill="none" stroke="url(#tpg)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+  <div id="tpRing"></div>
+  <div id="tpBlink"></div>
+  <div id="tpLabel"><span class="mono" id="tpKick">TELEPORTING</span><b id="tpName">Worlds</b></div>
+</div>
+<div id="roomHud" aria-hidden="true">
+  <div class="rh-pads" id="rhPads"></div>
+  <div class="rh-hint" id="rhHint"><span class="rh-arc"></span><span class="mono" id="rhHintTxt">Scroll to teleport</span></div>
+</div>
+
+<!-- HEADSET BOOT -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-screen">
+    <div class="boot-logo">MANASI<span>·</span>OS</div>
+    <div class="boot-bar"><span id="bootFill"></span></div>
+    <div class="boot-status mono"><span id="bootPct">00</span>% · <span id="bootMsg">Powering on</span></div>
+  </div>
+  <svg class="boot-mask" width="100%" height="100%">
+    <defs><mask id="lensMask"><rect width="100%" height="100%" fill="#fff"/>
+      <ellipse id="lensL" cx="35%" cy="50%" rx="0" ry="0" fill="#000"/>
+      <ellipse id="lensR" cx="65%" cy="50%" rx="0" ry="0" fill="#000"/></mask></defs>
+    <rect width="100%" height="100%" fill="#050103" mask="url(#lensMask)"/>
+  </svg>
+  <button id="bootSkip" class="mono">Skip ↵</button>
+</div>
 
 <!-- SHOWREEL -->
 <div id="reel" role="dialog" aria-modal="true" aria-label="Showreel" data-lenis-prevent>
   <div class="reel-box">
-    <div class="reel-bar"><span class="mono">// SHOWREEL · VAULT RAIDERS · EMPATHY MACHINE · UNREAL ANIMATION · CLIMATE VR</span><button id="reelClose" class="close" data-hover aria-label="Close showreel">Close ✕</button></div>
+    <div class="reel-bar"><span class="mono">// SHOWREEL 2026 · 0:46 · SOUND ON 🔊</span><button id="reelClose" class="close" data-hover aria-label="Close showreel">Close ✕</button></div>
     <video id="reelVideo" playsinline controls preload="none" poster="assets/previews/showreel-poster.jpg"></video>
   </div>
 </div>
@@ -947,7 +1048,6 @@ const PORTRAIT_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAvgAAAH6CAMA
 </script>
 <script src="assets/js/gsap.min.js"></script>
 <script src="assets/js/ScrollTrigger.min.js"></script>
-<script src="assets/js/lenis.min.js"></script>
 <script>
 /* ============================================================
    ASSET BASE — raw GitHub URLs (verified working even before
@@ -1124,33 +1224,159 @@ document.getElementById('eduList').insertAdjacentHTML('beforeend', renderPathIte
 document.getElementById('achList').innerHTML = ACH.map(a=>`
   <div class="rv"><b>${a.k}</b>${a.t}</div>`).join('');
 
-function runLoader(){ introAnim(); }
+function runLoader(){ bootSequence(introAnim); }
 
 /* ============================================================
-   SMOOTH SCROLL + REVEALS
+   ROOMS + TELEPORT — each section is a room; you teleport between them
    ============================================================ */
-let lenis = null;
+let lenis = null;           /* smooth scroll replaced by rooms */
+let pinST = null;           /* no pinned gallery in rooms mode */
 gsap.registerPlugin(ScrollTrigger);
-if (!prefersReduced && typeof Lenis !== 'undefined'){
-  lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t=>lenis.raf(t*1000));
-  gsap.ticker.lagSmoothing(0);
-}
+document.documentElement.classList.add('rooms');
+const ROOMS = [...document.querySelectorAll('.room')];
+const ROOM_OF = { '#hero':0, '#work':1, '#about':2, '#path':3, '#contact':4, '#keypad':4 };
+const tpPath = document.getElementById('tpPath'), tpRing = document.getElementById('tpRing'),
+      tpBlink = document.getElementById('tpBlink'), tpLabel = document.getElementById('tpLabel'),
+      tpName = document.getElementById('tpName'), tpKick = document.getElementById('tpKick');
+const rhHint = document.getElementById('rhHint'), rhHintTxt = document.getElementById('rhHintTxt');
+const scrollProg = document.getElementById('scrollProg');
+let cur = -1, busy = false, lastTp = 0;
+const seen = new Set();
 
-function goTo(sel){
-  const el = document.querySelector(sel);
-  if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.6 }); else el.scrollIntoView({behavior:'smooth'});
+/* HUD pads (mobile/tablet) */
+const pads = document.getElementById('rhPads');
+pads.innerHTML = ROOMS.map((r,i)=>`<button data-r="${i}" aria-label="Teleport to ${r.dataset.label}"><i></i><span>${r.dataset.label}</span></button>`).join('');
+pads.addEventListener('click', e=>{ const b=e.target.closest('[data-r]'); if(b) teleport(+b.dataset.r); });
+
+function roomScrollable(r){ return r.scrollHeight - r.clientHeight > 4; }
+function atBottom(r){ return r.scrollTop + r.clientHeight >= r.scrollHeight - 3; }
+function atTop(r){ return r.scrollTop <= 2; }
+function updateHud(){
+  const r = ROOMS[cur]; if (!r) return;
+  const inRoom = roomScrollable(r) ? r.scrollTop/(r.scrollHeight-r.clientHeight) : 1;
+  scrollProg.style.transform = `scaleX(${Math.min(1,(cur + inRoom)/(ROOMS.length-1))})`;
+  const last = cur === ROOMS.length-1;
+  const show = !busy && !last && atBottom(r);
+  rhHint.classList.toggle('show', show);
+  if (show) rhHintTxt.textContent = (isTouch ? 'Swipe up' : 'Scroll') + ' to teleport → ' + ROOMS[cur+1].dataset.label;
 }
+function setActive(i){
+  ROOMS.forEach((r,k)=>r.classList.toggle('on', k===i));
+  cur = i; seen.add(i);
+  pads.querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',k===i); b.classList.toggle('seen',seen.has(k)); });
+  const id = ['#hero','#work','#about','#path','#contact'][i];
+  document.querySelectorAll('.side-nav a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')===id));
+  ROOMS[i].scrollTop = 0;
+  ScrollTrigger.refresh();
+  updateHud();
+  onEnterRoom(i);
+}
+function arcD(){
+  /* controller at bottom centre → floor marker; drawn in a 1000x1000 box stretched to the viewport */
+  return 'M 500 1040 Q 500 520 500 740';
+}
+function teleport(i){
+  if (i === cur || i < 0 || i >= ROOMS.length || busy) return;
+  closeMobileNav();
+  if (prefersReduced){ setActive(i); return; }
+  busy = true; lastTp = performance.now(); rhHint.classList.remove('show');
+  tpName.textContent = ROOMS[i].dataset.label;
+  tpKick.textContent = `ROOM ${String(i+1).padStart(2,'0')} / ${String(ROOMS.length).padStart(2,'0')}`;
+  const sideX = 500 + (i > cur ? 120 : -120);
+  tpPath.setAttribute('d', `M 500 1060 Q ${sideX} 380 500 740`);
+  const len = tpPath.getTotalLength();
+  gsap.set(tpPath, { strokeDasharray: len, strokeDashoffset: len, opacity: 1 });
+  gsap.set(tpRing, { opacity: 0, scale: 0.4 });
+  const outgoing = ROOMS[cur];
+  const tl = gsap.timeline({ onComplete:()=>{ busy = false; lastTp = performance.now(); updateHud(); } });
+  tl.to(tpPath, { strokeDashoffset: 0, duration: 0.38, ease: 'power2.out' })
+    .to(tpRing, { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(3)' }, '-=0.08')
+    .to(outgoing, { scale: 1.06, filter: 'blur(4px)', duration: 0.3, ease: 'power2.in' }, '-=0.15')
+    .to(tpBlink, { opacity: 1, duration: 0.22, ease: 'power2.in' }, '<')
+    .set([tpPath, tpRing], { opacity: 0 })
+    .to(tpLabel, { opacity: 1, duration: 0.18 }, '<')
+    .add(()=>{ gsap.set(outgoing, { clearProps: 'transform,filter' }); setActive(i); })
+    .fromTo(ROOMS[i], { scale: 0.96, filter: 'blur(6px)' }, { scale: 1, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out', clearProps: 'transform,filter' }, '+=0.22')
+    .to(tpLabel, { opacity: 0, duration: 0.2 }, '<')
+    .to(tpBlink, { opacity: 0, duration: 0.4, ease: 'power2.out' }, '<');
+}
+function goTo(sel){ const i = ROOM_OF[sel]; if (i !== undefined) teleport(i); }
 document.querySelectorAll('.side-nav a, nav .brand, #mobileNav a').forEach(a=>{
   a.addEventListener('click', e=>{
     const id = a.getAttribute('href');
-    if (id && id.startsWith('#')){ e.preventDefault(); closeMobileNav(); goTo(id); }
+    if (id && id.startsWith('#')){ e.preventDefault(); goTo(id); }
   });
 });
+ROOMS.forEach(r=>r.addEventListener('scroll', updateHud, { passive:true }));
+addEventListener('resize', updateHud);
 
-/* mobile nav */
+/* input: scroll past the end of a room (wheel / swipe / keys) to teleport */
+const overlayOpen = () => document.getElementById('case').classList.contains('open') || document.getElementById('reel').classList.contains('open') || !document.getElementById('boot').classList.contains('gone');
+let edgeSince = 0, edgeDir = 0, wheelAcc = 0;
+function edgeState(dir){
+  const r = ROOMS[cur];
+  return dir > 0 ? atBottom(r) : atTop(r);
+}
+const track = document.getElementById('workTrack');
+if (!isTouch) track.style.scrollSnapType = 'none';
+addEventListener('wheel', e=>{
+  if (overlayOpen() || busy) return;
+  const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
+  if (!dy) return;
+  /* Worlds room: vertical wheel drives the gallery sideways first */
+  if (cur === 1 && !isTouch){
+    const max = track.scrollWidth - track.clientWidth;
+    if ((dy > 0 && track.scrollLeft < max - 2) || (dy < 0 && track.scrollLeft > 2)){
+      e.preventDefault(); track.scrollLeft += dy; edgeSince = 0; wheelAcc = 0; return;
+    }
+  }
+  const dir = Math.sign(dy);
+  const now = performance.now();
+  if (now - lastTp < 900){ e.preventDefault(); return; }   /* swallow trackpad momentum right after a jump */
+  if (!edgeState(dir)){ edgeSince = 0; wheelAcc = 0; return; }
+  if (edgeDir !== dir || !edgeSince){ edgeDir = dir; edgeSince = now; wheelAcc = 0; }
+  /* must already be resting at the edge, then push a little further */
+  if (now - edgeSince < ((roomScrollable(ROOMS[cur]) || cur === 1) ? 420 : 0)) return;
+  wheelAcc += Math.abs(dy);
+  if (wheelAcc > 60){ wheelAcc = 0; edgeSince = 0; teleport(cur + dir); }
+}, { passive:false });
+
+let tY = 0, tEdgeDown = false, tEdgeUp = false;
+addEventListener('touchstart', e=>{
+  if (overlayOpen()) return;
+  tY = e.touches[0].clientY; const r = ROOMS[cur];
+  tEdgeDown = atBottom(r); tEdgeUp = atTop(r);
+}, { passive:true });
+addEventListener('touchend', e=>{
+  if (overlayOpen() || busy) return;
+  const dy = tY - e.changedTouches[0].clientY;
+  if (dy > 70 && tEdgeDown) teleport(cur + 1);
+  else if (dy < -70 && tEdgeUp) teleport(cur - 1);
+}, { passive:true });
+
+addEventListener('keydown', e=>{
+  if (overlayOpen() || e.target.matches('input,textarea')) return;
+  const r = ROOMS[cur];
+  if (['ArrowDown','PageDown',' '].includes(e.key) && atBottom(r)){ e.preventDefault(); teleport(cur+1); }
+  else if (['ArrowUp','PageUp'].includes(e.key) && atTop(r)){ e.preventDefault(); teleport(cur-1); }
+});
+
+/* per-room entrance choreography */
+const entered = new Set();
+function onEnterRoom(i){
+  const room = ROOMS[i];
+  if (prefersReduced) return;
+  room.querySelectorAll('h2.warp').forEach(h=>{
+    gsap.fromTo(h, { x:-90, skewX:-14, opacity:0, '--ax':'16px', filter:'blur(8px)' },
+      { x:0, skewX:0, opacity:1, '--ax':'0px', filter:'blur(0px)', duration:1.1, ease:'expo.out', delay:0.25 });
+  });
+  if (i === 1 && !entered.has(1)){
+    gsap.from(room.querySelectorAll('.card'), { x:120, opacity:0, rotateY:-18, duration:0.9, ease:'power3.out', stagger:0.06, delay:0.3, clearProps:'transform,opacity' });
+  }
+  entered.add(i);
+}
+
+/* mobile nav *//* mobile nav */
 const navMenuBtn = document.getElementById('navMenu');
 const mobileNavEl = document.getElementById('mobileNav');
 function closeMobileNav(){
@@ -1189,10 +1415,9 @@ if (prefersReduced){
 }
 
 /* ============================================================
-   SCROLL CHOREOGRAPHY
+   IN-ROOM SCROLL DETAILS (scroller = the room)
    ============================================================ */
-const scrollProg = document.getElementById('scrollProg');
-ScrollTrigger.create({ start:0, end:'max', onUpdate:self=>{ scrollProg.style.transform = `scaleX(${self.progress})`; } });
+const scr = el => el.closest('.room') || window;
 
 /* count-up stats */
 document.querySelectorAll('[data-count]').forEach(el=>{
@@ -1201,50 +1426,55 @@ document.querySelectorAll('[data-count]').forEach(el=>{
   if (prefersReduced){ el.textContent = fmt(end); return; }
   el.textContent = fmt(0);
   const o = {v:0};
-  ScrollTrigger.create({ trigger:el, start:'top 88%', once:true,
+  ScrollTrigger.create({ trigger:el, scroller:scr(el), start:'top 92%', once:true,
     onEnter:()=>gsap.to(o,{ v:end, duration:1.6, ease:'power2.out', onUpdate:()=>el.textContent = fmt(o.v) }) });
 });
 
-/* timeline items light up as the line reaches them */
+/* timeline: line draws as you scroll the Path room, roles light up */
 document.querySelectorAll('.tl .item').forEach(it=>{
-  ScrollTrigger.create({ trigger:it, start:'top 62%', onEnter:()=>it.classList.add('lit'), onLeaveBack:()=>it.classList.remove('lit') });
+  ScrollTrigger.create({ trigger:it, scroller:scr(it), start:'top 70%', onEnter:()=>it.classList.add('lit'), onLeaveBack:()=>it.classList.remove('lit') });
 });
 if (prefersReduced) document.querySelectorAll('.tl .item').forEach(it=>it.classList.add('lit'));
-
-/* desktop: pin the Worlds section and scroll the gallery sideways */
-const canPin = !prefersReduced && window.matchMedia('(min-width: 901px) and (hover: hover)').matches;
-let pinST = null;
-if (canPin){
-  document.documentElement.classList.add('pin-gallery');
-  const tr = document.getElementById('workTrack');
-  const dist = () => Math.max(0, tr.scrollWidth - tr.parentElement.clientWidth);
-  const tween = gsap.to(tr, { x: () => -dist(), ease:'none' });
-  pinST = ScrollTrigger.create({
-    trigger:'#work', start:'top top', end:() => '+=' + dist(), pin:true, scrub:0.8,
-    animation:tween, invalidateOnRefresh:true,
-    onUpdate:self=>{ document.getElementById('carFill').style.transform = `scaleX(${self.progress})`; }
+if (!prefersReduced){
+  document.querySelectorAll('.tl').forEach(tl=>{
+    gsap.to(tl.querySelector('.tl-fill'), { scaleY:1, ease:'none',
+      scrollTrigger:{ trigger:tl, scroller:scr(tl), start:'top 70%', end:'bottom 70%', scrub:true } });
   });
 }
 
-if (!prefersReduced){
-  /* section titles warp in: slide + skew + chromatic split settling */
-  document.querySelectorAll('h2.warp').forEach(h=>{
-    gsap.fromTo(h, { x:-90, skewX:-14, opacity:0, '--ax':'16px', filter:'blur(8px)' },
-      { x:0, skewX:0, opacity:1, '--ax':'0px', filter:'blur(0px)', duration:1.1, ease:'expo.out',
-        scrollTrigger:{ trigger:h, start:'top 85%', toggleActions:'play none none reverse' } });
-  });
-
-  /* hero exits like taking the headset off: card tilts back, text drifts up */
-  const heroTl = gsap.timeline({ scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:0.6 } });
-  heroTl.to('.hv-card', { rotateX:22, rotateY:-8, scale:0.82, yPercent:-12, opacity:0.25, ease:'none' }, 0)
-        .to('#hero .inner', { y:-140, opacity:0, ease:'none' }, 0)
-        .to('#hero .hud', { opacity:0, ease:'none' }, 0);
-
-  /* timeline line draws with scroll */
-  document.querySelectorAll('.tl').forEach(tl=>{
-    gsap.to(tl.querySelector('.tl-fill'), { scaleY:1, ease:'none',
-      scrollTrigger:{ trigger:tl, start:'top 62%', end:'bottom 62%', scrub:true } });
-  });
+/* ============================================================
+   HEADSET BOOT — the site starts inside a Quest
+   ============================================================ */
+function bootSequence(done){
+  const boot = document.getElementById('boot');
+  let skip = false;
+  try { skip = sessionStorage.getItem('mxr-booted') === '1'; } catch(e){}
+  const finish = ()=>{ boot.classList.add('gone'); try{ sessionStorage.setItem('mxr-booted','1'); }catch(e){} if (cur !== 0) setActive(0); done && done(); };
+  if (skip || prefersReduced){ finish(); return; }
+  const L = document.getElementById('lensL'), R = document.getElementById('lensR');
+  const W = innerWidth, H = innerHeight, portrait = H > W;
+  const rx = portrait ? W*0.24 : Math.min(W*0.2, H*0.34), ry = portrait ? H*0.17 : rx*0.85;
+  const gap = portrait ? W*0.17 : rx*0.72;
+  gsap.set(L, { attr:{ cx: W/2-gap, cy: H/2, rx:0, ry:0 } });
+  gsap.set(R, { attr:{ cx: W/2+gap, cy: H/2, rx:0, ry:0 } });
+  const fill = document.getElementById('bootFill'), pct = document.getElementById('bootPct'), msg = document.getElementById('bootMsg');
+  const msgs = ['Powering on','Tracking controllers','Calibrating guardian','Loading 9 worlds','Passthrough ready'];
+  const o = { p:0 };
+  const tl = gsap.timeline({ onComplete:finish });
+  tl.to([L,R], { attr:{ rx, ry }, duration:0.7, ease:'expo.out', stagger:0.05 })
+    .to(o, { p:100, duration:1.7, ease:'power1.inOut', onUpdate:()=>{
+        fill.style.transform = `scaleX(${o.p/100})`;
+        pct.textContent = String(Math.round(o.p)).padStart(2,'0');
+        msg.textContent = msgs[Math.min(msgs.length-1, Math.floor(o.p/100*msgs.length))];
+      } }, '-=0.2')
+    .add(()=>{ setActive(0); })
+    .to('.boot-screen', { opacity:0, duration:0.35 })
+    .to([L,R], { attr:{ rx: Math.max(W,H)*1.1, ry: Math.max(W,H)*1.1 }, duration:0.9, ease:'power3.in' }, '<')
+    .to(L, { attr:{ cx: W/2 }, duration:0.9, ease:'power3.in' }, '<')
+    .to(R, { attr:{ cx: W/2 }, duration:0.9, ease:'power3.in' }, '<');
+  const skipNow = ()=>{ tl.progress(1); };
+  document.getElementById('bootSkip').addEventListener('click', skipNow);
+  addEventListener('keydown', function k(e){ if (!boot.classList.contains('gone') && (e.key==='Enter'||e.key==='Escape'||e.key===' ')){ skipNow(); } }, { once:false });
 }
 
 /* ============================================================
@@ -1460,7 +1690,7 @@ function pressKey(i){
 }
 addEventListener('keydown', e=>{
   if (e.key === 'Escape'){ closeCase(); closeReel(); return; }
-  if (e.target.matches('input,textarea') || caseEl.classList.contains('open') || reelEl.classList.contains('open')) return;
+  if (e.target.matches('input,textarea') || caseEl.classList.contains('open') || reelEl.classList.contains('open') || !document.getElementById('boot').classList.contains('gone')) return;
   const map = { w:0, a:1, p:2, c:3 };
   const i = map[e.key.toLowerCase()];
   if (i !== undefined) pressKey(i);
