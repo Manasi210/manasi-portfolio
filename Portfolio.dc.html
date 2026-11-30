@@ -19,7 +19,7 @@
   --bg:        #0D0509;
   --panel:     #1A080F;
   --ink:       #FFE8F0;
-  --muted:     #8A6070;
+  --muted:     #B8949F;
   --line:      rgba(255,100,150,0.10);
   --violet:    #FF4F8B;
   --coral:     #FFB347;
@@ -35,8 +35,10 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 html.lenis, html.lenis body{height:auto;}
 .lenis.lenis-smooth{scroll-behavior:auto !important;}
-html{scroll-snap-type:y mandatory;}
-#hero,section{scroll-snap-align:start;scroll-snap-stop:always;}
+html{scroll-snap-type:y proximity;}
+#hero,section{scroll-snap-align:start;}
+#keypad,#contact{min-height:0;}
+#keypad{padding-bottom:60px;}
 
 body{
   background:var(--bg);
@@ -100,7 +102,8 @@ nav{
 nav > *{pointer-events:auto;}
 nav .brand{
   font-family:var(--font-d);font-weight:600;font-size:13px;letter-spacing:0.04em;
-  background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;
+  background:var(--violet);color:#fff;padding:10px 16px;border-radius:99px;
+  box-shadow:0 6px 20px rgba(255,79,139,0.35);
 }
 
 /* vertical side-navigation rail */
@@ -152,73 +155,56 @@ nav .brand{
 #hero .sticky-shell{position:relative;height:100svh;overflow:hidden;}
 
 /* ============================================================
-   SCAN HERO — VR identity scan portrait
+   HERO VISUAL — framed "passthrough viewport" portrait
    ============================================================ */
-#scan-hero{
-  position:absolute;inset:0;z-index:1;
-  display:flex;align-items:flex-end;justify-content:flex-end;
-  overflow:hidden;pointer-events:none;
-  padding-right:clamp(40px,6vw,120px);
+#heroVisual{
+  position:absolute;z-index:2;pointer-events:none;
+  right:clamp(72px,7vw,130px);top:54%;transform:translateY(-50%);
 }
-.scan-wrap{
-  position:relative;display:inline-flex;align-items:flex-end;
-  height:clamp(420px,92svh,960px);
+.hv-card{
+  position:relative;
+  height:clamp(380px,66svh,680px);aspect-ratio:4/5;
 }
+.hv-bg{
+  position:absolute;inset:0;border-radius:28px;overflow:hidden;
+  background:
+    radial-gradient(90% 70% at 50% 100%, rgba(255,179,71,0.55) 0%, transparent 60%),
+    linear-gradient(165deg,#FF4F8B 0%,#B8326A 45%,#3A0F22 100%);
+  box-shadow:0 40px 90px rgba(255,79,139,0.28), inset 0 0 0 1px rgba(255,232,240,0.18);
+}
+.hv-bg::after{ /* subtle grid inside the viewport */
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.07) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:linear-gradient(to bottom,#000 0%,transparent 70%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 70%);
+}
+/* clip sides + bottom to the card, but let the head/headset break out of the top */
+.hv-clip{position:absolute;inset:0;clip-path:inset(-30% 0 0 0 round 0 0 28px 28px);}
 #scanPhoto{
-  height:100%;width:auto;max-width:clamp(220px,36vw,480px);
-  object-fit:contain;object-position:bottom center;
-  filter:drop-shadow(0 0 60px rgba(255,79,139,0.4)) drop-shadow(0 0 120px rgba(255,79,139,0.15)) saturate(0.88) brightness(1.05);
-  position:relative;z-index:2;
-  display:block;
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  height:112%;width:auto;max-width:none;
+  filter:drop-shadow(0 18px 40px rgba(13,5,9,0.45));
 }
-.scan-line{
-  position:absolute;left:-16px;right:-16px;top:0;height:2px;z-index:4;
-  background:linear-gradient(90deg,transparent 0%,var(--violet) 30%,rgba(255,232,240,0.9) 50%,var(--violet) 70%,transparent 100%);
-  box-shadow:0 0 20px 6px rgba(255,79,139,0.45);
-  animation:scanSweep 2.6s ease-in-out infinite;
-  opacity:0;
+.hv-corner{position:absolute;width:22px;height:22px;border:2px solid var(--coral);z-index:3;}
+.hv-corner.tl{top:-12px;left:-12px;border-right:0;border-bottom:0;}
+.hv-corner.tr{top:-12px;right:-12px;border-left:0;border-bottom:0;}
+.hv-corner.bl{bottom:-12px;left:-12px;border-right:0;border-top:0;}
+.hv-corner.br{bottom:-12px;right:-12px;border-left:0;border-top:0;}
+.hv-label{
+  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;white-space:nowrap;
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--font-m);font-size:10.5px;letter-spacing:0.16em;text-transform:uppercase;
+  background:rgba(13,5,9,0.82);color:var(--ink);padding:10px 16px;border-radius:99px;
+  border:1px solid rgba(255,232,240,0.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
-@keyframes scanSweep{
-  0%{top:0%;opacity:0;}8%{opacity:1;}90%{opacity:1;}100%{top:100%;opacity:0;}
-}
-.scan-corner{position:absolute;width:24px;height:24px;z-index:5;}
-.scan-corner::before,.scan-corner::after{content:'';position:absolute;background:var(--violet);}
-.scan-corner.tl{top:-10px;left:-10px;}
-.scan-corner.tr{top:-10px;right:-10px;}
-.scan-corner.bl{bottom:-10px;left:-10px;}
-.scan-corner.br{bottom:-10px;right:-10px;}
-.scan-corner.tl::before,.scan-corner.bl::before{width:2px;height:20px;top:0;left:0;}
-.scan-corner.tr::before,.scan-corner.br::before{width:2px;height:20px;top:0;right:0;}
-.scan-corner.tl::after,.scan-corner.tr::after{width:20px;height:2px;top:0;left:0;}
-.scan-corner.bl::after,.scan-corner.br::after{width:20px;height:2px;bottom:0;left:0;}
-.scan-corner.tr::after,.scan-corner.br::after{left:auto;right:0;}
-.scan-status{
-  position:absolute;bottom:-30px;left:0;right:0;text-align:center;
-  font-family:var(--font-m);font-size:10px;letter-spacing:0.26em;text-transform:uppercase;
-  color:var(--violet);white-space:nowrap;animation:statusBlink 2.6s ease-in-out infinite;
-}
-@keyframes statusBlink{0%,30%{opacity:0.3;}70%,80%{opacity:1;color:var(--ink);}100%{opacity:0.3;color:var(--violet);}}
-.scan-grid-overlay{
-  position:absolute;inset:0;z-index:1;pointer-events:none;
-  background-image:
-    linear-gradient(rgba(255,79,139,0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,79,139,0.06) 1px, transparent 1px);
-  background-size:28px 28px;
-  mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5) 100%);
-  -webkit-mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5) 100%);
-}
-/* fill the top-left hero void with a portrait glow bloom */
-#scan-hero::before{
-  content:'';position:absolute;right:0;top:0;bottom:0;width:60%;
-  background:radial-gradient(ellipse 60% 80% at 70% 40%, rgba(255,79,139,0.08) 0%, transparent 70%);
-  pointer-events:none;z-index:0;
-}
+.hv-label i{font-style:normal;color:var(--violet);}
+.hv-label .live{width:7px;height:7px;border-radius:50%;background:#5BE38B;box-shadow:0 0 0 0 rgba(91,227,139,0.6);animation:livePulse 2s infinite;}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(91,227,139,0.6);}70%{box-shadow:0 0 0 8px rgba(91,227,139,0);}100%{box-shadow:0 0 0 0 rgba(91,227,139,0);}}
 #playerCard{display:none;}
 #hero .inner{
   position:relative;z-index:2;height:100%;
   display:flex;flex-direction:column;justify-content:flex-end;
-  padding:0 clamp(240px,34vw,540px) 46px 32px;pointer-events:none;
-  background:linear-gradient(to top, rgba(13,5,9,0.95) 0%, rgba(13,5,9,0.5) 35%, transparent 60%);
+  padding:0 calc(clamp(380px,66svh,680px)*0.8 + clamp(72px,7vw,130px) + 40px) 56px 32px;pointer-events:none;
 }
 #hero .inner a,#hero .inner .scroll-cue{pointer-events:auto;}
 .hud{position:absolute;z-index:2;font-family:var(--font-m);font-size:10px;letter-spacing:0.16em;color:var(--muted);text-transform:uppercase;}
@@ -246,21 +232,15 @@ nav .brand{
   animation:tagFloat 7s ease-in-out infinite;
 }
 .h-tag i{font-style:normal;color:var(--mint);margin-right:7px;}
-.h-tag.t1{top:16%;left:5%;animation-delay:0s;}
-.h-tag.t2{top:70%;left:4%;animation-delay:1.8s;}
-.h-tag.t3{top:20%;right:28%;animation-delay:3.6s;}
-.h-tag.t4{top:72%;right:5%;animation-delay:5.4s;}
+.h-tag{background:rgba(13,5,9,0.78);border-color:rgba(255,232,240,0.22);}
+.h-tag.t3{top:22%;left:-64px;animation-delay:0s;}
+.h-tag.t4{top:58%;right:-48px;animation-delay:2.4s;}
 @keyframes tagFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-13px);}}
-@media(max-width:900px){
-  .h-tag.t1,.h-tag.t2{display:none;}
-  .h-tag.t3{top:auto;bottom:140px;right:auto;left:50%;transform:translateX(-50%);}
-  .h-tag.t4{top:auto;bottom:100px;right:auto;left:50%;transform:translateX(-50%);}
-}
-@media(max-width:600px){.h-tag{display:none;}}
+@media(max-width:900px){.h-tag{display:none;}}
 
 .h-title{
   font-family:var(--font-d);font-weight:600;
-  font-size:clamp(36px,7.4vw,112px);
+  font-size:clamp(36px,5.6vw,96px);
   line-height:1.02;letter-spacing:-0.01em;text-transform:uppercase;
 }
 .h-title .row{display:block;overflow:hidden;padding-bottom:0.08em;}
@@ -274,7 +254,7 @@ nav .brand{
     var(--ax) var(--ay) 0 var(--split-c);
 }
 .h-sub{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-top:30px;flex-wrap:wrap;}
-.h-sub p{max-width:440px;color:var(--ink);font-size:16px;opacity:0.78;}
+.h-sub p{max-width:480px;color:var(--ink);font-size:16px;opacity:0.86;}
 .h-sub p b{color:var(--ink);font-weight:600;}
 .scroll-cue{display:flex;align-items:center;gap:12px;color:var(--muted);}
 .scroll-cue .bar{width:1.5px;height:44px;background:var(--line);position:relative;overflow:hidden;}
@@ -501,7 +481,8 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
 .portrait .tag{
   position:absolute;left:16px;bottom:16px;
   font-family:var(--font-m);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;
-  background:var(--ink);color:#fff;padding:9px 15px;border-radius:99px;
+  background:rgba(13,5,9,0.85);color:var(--ink);padding:9px 15px;border-radius:99px;
+  border:1px solid rgba(255,232,240,0.2);
 }
 #about .bio p{color:var(--muted);margin-bottom:20px;font-size:clamp(16px,1.4vw,18px);}
 #about .bio p b{color:var(--ink);font-weight:600;}
@@ -556,29 +537,30 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
    CONTACT — ink block with form
    ============================================================ */
 #contact{
-  background:var(--ink);color:#F0EBF8;
+  background:linear-gradient(160deg,#2A0C1B 0%,#1A080F 60%,#140610 100%);color:var(--ink);
+  border:1px solid rgba(255,79,139,0.25);box-shadow:0 0 0 1px rgba(255,79,139,0.05),0 40px 100px rgba(255,79,139,0.12);
   border-radius:32px;margin:0 20px 20px;padding:clamp(70px,9vw,120px) 32px;
 }
 #contact .cgrid{
   max-width:1200px;margin:0 auto;
   display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px);align-items:start;
 }
-#contact .mono{color:#A793A6;}
+#contact .mono{color:var(--violet);}
 #contact .big{
   font-family:var(--font-d);font-weight:600;text-transform:uppercase;
   font-size:clamp(28px,4.4vw,62px);line-height:1.08;margin:18px 0 24px;
 }
 #contact .big em{font-style:normal;color:var(--coral);}
-#contact .note{color:#C4B2C2;font-size:15px;max-width:420px;}
+#contact .note{color:#D9BFCB;font-size:15px;max-width:420px;}
 .form{display:flex;flex-direction:column;gap:14px;}
-.form label{font-family:var(--font-m);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#A793A6;margin-bottom:-6px;}
+.form label{font-family:var(--font-m);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#D9BFCB;margin-bottom:-6px;}
 .form input,.form textarea{
   background:rgba(255,244,236,0.06);border:1px solid rgba(255,244,236,0.18);
   border-radius:14px;padding:16px 18px;font-size:15px;color:#F0EBF8;
   outline:none;transition:border-color 0.3s,background 0.3s;resize:vertical;
 }
-.form input::placeholder,.form textarea::placeholder{color:#8F7C8E;}
-.form input:focus,.form textarea:focus{border-color:var(--violet);background:rgba(124,92,255,0.08);}
+.form input::placeholder,.form textarea::placeholder{color:#A88595;}
+.form input:focus,.form textarea:focus{border-color:var(--violet);background:rgba(255,79,139,0.08);}
 .form textarea{min-height:120px;}
 .form .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 .form .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;}
@@ -621,7 +603,7 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
 }
 .key.violet{--keycol:var(--violet);background:var(--keycol);color:#fff;box-shadow:0 7px 0 #c41560, 0 16px 26px rgba(255,79,139,0.35);}
 .key.violet .sub{color:rgba(255,255,255,0.7);}
-.key.violet:hover{background:#6A4DFF;}
+.key.violet:hover{background:#FF6A9E;}
 .key.violet:active,.key.violet.pressed{box-shadow:0 1px 0 #c41560, 0 4px 10px rgba(255,79,139,0.3);}
 .key.coral{--keycol:var(--coral);background:var(--keycol);color:#fff;box-shadow:0 7px 0 #CC4A1F, 0 16px 26px rgba(255,107,59,0.35);}
 .key.coral .sub{color:rgba(255,255,255,0.75);}
@@ -666,18 +648,15 @@ footer a:hover{color:var(--violet);}
   /* hero */
   #hero{min-height:100svh;}
   .hud.tr,.hud.bl{display:none;}
-  #hero .inner{padding:0 24px 40px;}
-  .h-title{font-size:clamp(32px,9vw,72px);}
+  #hero .inner{padding:0 24px 40px;justify-content:flex-end;}
+  .h-title{font-size:clamp(32px,8.4vw,64px);}
+  #heroVisual{left:50%;right:auto;top:clamp(84px,12svh,120px);transform:translateX(-50%);}
+  .hv-card{height:clamp(240px,40svh,420px);}
   .h-sub{flex-direction:column;align-items:flex-start;gap:20px;}
   .h-sub p{max-width:100%;font-size:15px;}
 
   /* portrait — clean, fully-visible slot in the upper-right */
   #playerCard{display:none;}
-  #heroFloatImg{
-    display:block;top:clamp(70px,11vh,110px);bottom:auto;right:0;
-    width:auto;height:clamp(170px,32vh,300px);
-  }
-  #heroFloatImg img{height:100%;width:auto;}
 
   /* work */
 
@@ -716,7 +695,9 @@ footer a:hover{color:var(--violet);}
   .h-title{font-size:clamp(28px,10.5vw,52px);line-height:1.05;}
   .h-title .indent{padding-left:clamp(16px,6vw,60px);}
   .hud.tl{font-size:9px;left:20px;top:80px;}
-  #heroFloatImg{top:clamp(64px,10vh,96px);height:clamp(150px,26vh,230px);}
+  .hv-card{height:clamp(200px,32svh,300px);}
+  .hv-label{font-size:9px;padding:8px 12px;bottom:12px;}
+  .hud.tl{display:none;}
 
   /* work cards — full width scroll */
 
@@ -796,30 +777,23 @@ footer a:hover{color:var(--violet);}
 <!-- HERO -->
 <header id="hero">
   <div class="sticky-shell">
-    <div id="scan-hero" aria-hidden="true">
-      <div class="scan-grid-overlay"></div>
-      <div class="scan-wrap">
-        <img id="scanPhoto" alt="Manasi Lodha">
-        <div class="scan-line"></div>
-        <div class="scan-corner tl"></div>
-        <div class="scan-corner tr"></div>
-        <div class="scan-corner bl"></div>
-        <div class="scan-corner br"></div>
-        <div class="scan-status">IDENTITY VERIFIED</div>
+    <div id="heroVisual" aria-hidden="true">
+      <div class="hv-card">
+        <div class="hv-bg"></div>
+        <div class="hv-clip"><img id="scanPhoto" alt="Manasi Lodha"></div>
+        <span class="hv-corner tl"></span><span class="hv-corner tr"></span>
+        <span class="hv-corner bl"></span><span class="hv-corner br"></span>
+        <div class="hv-label"><span class="live"></span>Manasi Lodha <i>·</i> XR Developer</div>
+        <span class="h-tag t3"><i>◆</i>FULL-BODY IK</span>
+        <span class="h-tag t4"><i>◆</i>AI NPCS</span>
       </div>
     </div>
 
     <div class="hud tl"><span class="dot"></span>HEADSET ON · <b>PASSTHROUGH LIVE</b></div>
     <div class="hud tr">GAMEPLAY &amp; XR DEVELOPER<br>UNITY / UNREAL · LONDON<br>BATTERY 100% · GUARDIAN OFF</div>
-    <div class="hud bl">LAT 51.5072° N · LON 0.1276° W<br>// SYS_STATUS: WORLD-BUILDING</div>
     <div class="h-glow a" aria-hidden="true"></div>
     <div class="h-glow b" aria-hidden="true"></div>
-    <span class="h-tag t1" aria-hidden="true"><i>◆</i>UNITY</span>
-    <span class="h-tag t2" aria-hidden="true"><i>◆</i>UNREAL ENGINE</span>
-    <span class="h-tag t3" aria-hidden="true"><i>◆</i>FULL-BODY IK</span>
-    <span class="h-tag t4" aria-hidden="true"><i>◆</i>AI NPCS</span>
 
-    <div id="heroFloatImg" aria-hidden="true"><img id="heroFloatPhoto" alt="Manasi Lodha"></div>
     <div id="playerCard" aria-hidden="true">
       <span class="pc-lvl">XR DEV</span>
       <div class="photo"><img id="heroPhoto" alt="Manasi Lodha"></div>
@@ -997,8 +971,7 @@ const A = p => BASE + p;
 
 document.getElementById('portraitImg').src = A('assets/manasi-3-cutout.png');
 document.getElementById('heroPhoto').src = A('assets/manasi-2-cutout.png');
-document.getElementById('heroFloatPhoto').src = A('assets/manasi-2-cutout.png');
-document.getElementById('scanPhoto').src = A('assets/manasi-3-cutout.png');
+document.getElementById('scanPhoto').src = A('assets/manasi-2-cutout.png');
 
 
 /* ============================================================
