@@ -19,7 +19,7 @@
   --bg:        #0D0509;
   --panel:     #1A080F;
   --ink:       #FFE8F0;
-  --muted:     #8A6070;
+  --muted:     #B8949F;
   --line:      rgba(255,100,150,0.10);
   --violet:    #FF4F8B;
   --coral:     #FFB347;
@@ -35,8 +35,8 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 html.lenis, html.lenis body{height:auto;}
 .lenis.lenis-smooth{scroll-behavior:auto !important;}
-html{scroll-snap-type:y mandatory;}
-#hero,section{scroll-snap-align:start;scroll-snap-stop:always;}
+#keypad,#contact{min-height:0;}
+#keypad{padding-bottom:60px;}
 
 body{
   background:var(--bg);
@@ -100,7 +100,8 @@ nav{
 nav > *{pointer-events:auto;}
 nav .brand{
   font-family:var(--font-d);font-weight:600;font-size:13px;letter-spacing:0.04em;
-  background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;
+  background:var(--violet);color:#fff;padding:10px 16px;border-radius:99px;
+  box-shadow:0 6px 20px rgba(255,79,139,0.35);
 }
 
 /* vertical side-navigation rail */
@@ -152,75 +153,57 @@ nav .brand{
 #hero .sticky-shell{position:relative;height:100svh;overflow:hidden;}
 
 /* ============================================================
-   SCAN HERO — VR identity scan portrait
+   HERO VISUAL — framed "passthrough viewport" portrait
    ============================================================ */
-#scan-hero{
-  position:absolute;inset:0;z-index:1;
-  display:flex;align-items:flex-end;justify-content:flex-end;
-  overflow:hidden;pointer-events:none;
-  padding-right:clamp(40px,6vw,120px);
+#heroVisual{
+  position:absolute;z-index:2;pointer-events:none;
+  right:clamp(72px,7vw,130px);top:54%;transform:translateY(-50%);
 }
-.scan-wrap{
-  position:relative;display:inline-flex;align-items:flex-end;
-  height:clamp(420px,92svh,960px);
+.hv-card{
+  position:relative;
+  height:clamp(380px,66svh,680px);aspect-ratio:4/5;
 }
+.hv-bg{
+  position:absolute;inset:0;border-radius:28px;overflow:hidden;
+  background:
+    radial-gradient(90% 70% at 50% 100%, rgba(255,179,71,0.55) 0%, transparent 60%),
+    linear-gradient(165deg,#FF4F8B 0%,#B8326A 45%,#3A0F22 100%);
+  box-shadow:0 40px 90px rgba(255,79,139,0.28), inset 0 0 0 1px rgba(255,232,240,0.18);
+}
+.hv-bg::after{ /* subtle grid inside the viewport */
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.07) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:linear-gradient(to bottom,#000 0%,transparent 70%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 70%);
+}
+/* clip sides + bottom to the card, but let the head/headset break out of the top */
+.hv-clip{position:absolute;inset:0;clip-path:inset(-30% 0 0 0 round 0 0 28px 28px);}
 #scanPhoto{
-  height:100%;width:auto;max-width:clamp(220px,36vw,480px);
-  object-fit:contain;object-position:bottom center;
-  filter:drop-shadow(0 0 60px rgba(255,79,139,0.4)) drop-shadow(0 0 120px rgba(255,79,139,0.15)) saturate(0.88) brightness(1.05);
-  position:relative;z-index:2;
-  display:block;
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  height:112%;width:auto;max-width:none;
+  filter:drop-shadow(0 18px 40px rgba(13,5,9,0.45));
 }
-.scan-line{
-  position:absolute;left:-16px;right:-16px;top:0;height:2px;z-index:4;
-  background:linear-gradient(90deg,transparent 0%,var(--violet) 30%,rgba(255,232,240,0.9) 50%,var(--violet) 70%,transparent 100%);
-  box-shadow:0 0 20px 6px rgba(255,79,139,0.45);
-  animation:scanSweep 2.6s ease-in-out infinite;
-  opacity:0;
+.hv-corner{position:absolute;width:22px;height:22px;border:2px solid var(--coral);z-index:3;}
+.hv-corner.tl{top:-12px;left:-12px;border-right:0;border-bottom:0;}
+.hv-corner.tr{top:-12px;right:-12px;border-left:0;border-bottom:0;}
+.hv-corner.bl{bottom:-12px;left:-12px;border-right:0;border-top:0;}
+.hv-corner.br{bottom:-12px;right:-12px;border-left:0;border-top:0;}
+.hv-label{
+  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;white-space:nowrap;
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--font-m);font-size:10.5px;letter-spacing:0.16em;text-transform:uppercase;
+  background:rgba(13,5,9,0.82);color:var(--ink);padding:10px 16px;border-radius:99px;
+  border:1px solid rgba(255,232,240,0.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
-@keyframes scanSweep{
-  0%{top:0%;opacity:0;}8%{opacity:1;}90%{opacity:1;}100%{top:100%;opacity:0;}
-}
-.scan-corner{position:absolute;width:24px;height:24px;z-index:5;}
-.scan-corner::before,.scan-corner::after{content:'';position:absolute;background:var(--violet);}
-.scan-corner.tl{top:-10px;left:-10px;}
-.scan-corner.tr{top:-10px;right:-10px;}
-.scan-corner.bl{bottom:-10px;left:-10px;}
-.scan-corner.br{bottom:-10px;right:-10px;}
-.scan-corner.tl::before,.scan-corner.bl::before{width:2px;height:20px;top:0;left:0;}
-.scan-corner.tr::before,.scan-corner.br::before{width:2px;height:20px;top:0;right:0;}
-.scan-corner.tl::after,.scan-corner.tr::after{width:20px;height:2px;top:0;left:0;}
-.scan-corner.bl::after,.scan-corner.br::after{width:20px;height:2px;bottom:0;left:0;}
-.scan-corner.tr::after,.scan-corner.br::after{left:auto;right:0;}
-.scan-status{
-  position:absolute;bottom:-30px;left:0;right:0;text-align:center;
-  font-family:var(--font-m);font-size:10px;letter-spacing:0.26em;text-transform:uppercase;
-  color:var(--violet);white-space:nowrap;animation:statusBlink 2.6s ease-in-out infinite;
-}
-@keyframes statusBlink{0%,30%{opacity:0.3;}70%,80%{opacity:1;color:var(--ink);}100%{opacity:0.3;color:var(--violet);}}
-.scan-grid-overlay{
-  position:absolute;inset:0;z-index:1;pointer-events:none;
-  background-image:
-    linear-gradient(rgba(255,79,139,0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,79,139,0.06) 1px, transparent 1px);
-  background-size:28px 28px;
-  mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5) 100%);
-  -webkit-mask-image:linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5) 100%);
-}
-/* fill the top-left hero void with a portrait glow bloom */
-#scan-hero::before{
-  content:'';position:absolute;right:0;top:0;bottom:0;width:60%;
-  background:radial-gradient(ellipse 60% 80% at 70% 40%, rgba(255,79,139,0.08) 0%, transparent 70%);
-  pointer-events:none;z-index:0;
-}
-#playerCard{display:none;}
+.hv-label i{font-style:normal;color:var(--violet);}
+.hv-label .live{width:7px;height:7px;border-radius:50%;background:#5BE38B;box-shadow:0 0 0 0 rgba(91,227,139,0.6);animation:livePulse 2s infinite;}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(91,227,139,0.6);}70%{box-shadow:0 0 0 8px rgba(91,227,139,0);}100%{box-shadow:0 0 0 0 rgba(91,227,139,0);}}
 #hero .inner{
   position:relative;z-index:2;height:100%;
   display:flex;flex-direction:column;justify-content:flex-end;
-  padding:0 clamp(240px,34vw,540px) 46px 32px;pointer-events:none;
-  background:linear-gradient(to top, rgba(13,5,9,0.95) 0%, rgba(13,5,9,0.5) 35%, transparent 60%);
+  padding:0 calc(clamp(380px,66svh,680px)*0.8 + clamp(72px,7vw,130px) + 40px) 56px 32px;pointer-events:none;
 }
-#hero .inner a,#hero .inner .scroll-cue{pointer-events:auto;}
+#hero .inner a,#hero .inner button,#hero .inner .scroll-cue{pointer-events:auto;}
 .hud{position:absolute;z-index:2;font-family:var(--font-m);font-size:10px;letter-spacing:0.16em;color:var(--muted);text-transform:uppercase;}
 .hud b{color:var(--violet);font-weight:500;}
 .hud .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--coral);margin-right:8px;animation:pulse 2.4s infinite;}
@@ -246,21 +229,15 @@ nav .brand{
   animation:tagFloat 7s ease-in-out infinite;
 }
 .h-tag i{font-style:normal;color:var(--mint);margin-right:7px;}
-.h-tag.t1{top:16%;left:5%;animation-delay:0s;}
-.h-tag.t2{top:70%;left:4%;animation-delay:1.8s;}
-.h-tag.t3{top:20%;right:28%;animation-delay:3.6s;}
-.h-tag.t4{top:72%;right:5%;animation-delay:5.4s;}
+.h-tag{background:rgba(13,5,9,0.78);border-color:rgba(255,232,240,0.22);}
+.h-tag.t3{top:22%;left:-64px;animation-delay:0s;}
+.h-tag.t4{top:58%;right:-48px;animation-delay:2.4s;}
 @keyframes tagFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-13px);}}
-@media(max-width:900px){
-  .h-tag.t1,.h-tag.t2{display:none;}
-  .h-tag.t3{top:auto;bottom:140px;right:auto;left:50%;transform:translateX(-50%);}
-  .h-tag.t4{top:auto;bottom:100px;right:auto;left:50%;transform:translateX(-50%);}
-}
-@media(max-width:600px){.h-tag{display:none;}}
+@media(max-width:900px){.h-tag{display:none;}}
 
 .h-title{
   font-family:var(--font-d);font-weight:600;
-  font-size:clamp(36px,7.4vw,112px);
+  font-size:clamp(36px,5.6vw,96px);
   line-height:1.02;letter-spacing:-0.01em;text-transform:uppercase;
 }
 .h-title .row{display:block;overflow:hidden;padding-bottom:0.08em;}
@@ -274,56 +251,28 @@ nav .brand{
     var(--ax) var(--ay) 0 var(--split-c);
 }
 .h-sub{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-top:30px;flex-wrap:wrap;}
-.h-sub p{max-width:440px;color:var(--ink);font-size:16px;opacity:0.78;}
+.h-sub p{max-width:480px;color:var(--ink);font-size:16px;opacity:0.86;}
 .h-sub p b{color:var(--ink);font-weight:600;}
+.h-copy{display:flex;flex-direction:column;gap:22px;}
+.h-cta{display:flex;gap:12px;flex-wrap:wrap;}
+.h-cta .btn{padding:15px 24px;}
+.h-cta .play{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--violet);color:#fff;font-size:9px;align-items:center;justify-content:center;padding-left:2px;}
+#heroVisual{perspective:1200px;}
 .scroll-cue{display:flex;align-items:center;gap:12px;color:var(--muted);}
 .scroll-cue .bar{width:1.5px;height:44px;background:var(--line);position:relative;overflow:hidden;}
 .scroll-cue .bar::after{content:'';position:absolute;left:0;top:-100%;width:100%;height:100%;background:var(--violet);animation:drop 1.8s var(--ease-out) infinite;}
 @keyframes drop{to{top:100%;}}
 
-/* hero player card — her photo, character-select style */
-#playerCard{
-  position:absolute;right:clamp(56px,5vw,78px);top:50%;transform:translateY(-54%) rotate(3deg);
-  z-index:2;width:clamp(180px,16vw,240px);
-  background:var(--panel);border-radius:20px;padding:10px 10px 14px;
-  box-shadow:0 20px 50px rgba(42,30,51,0.22);
-  border:1px solid var(--line);
-  transition:transform 0.5s var(--ease-out);
-}
-#playerCard:hover{transform:translateY(-56%) rotate(0deg) scale(1.03);}
-#playerCard .photo{
-  border-radius:12px;overflow:hidden;aspect-ratio:3/4;
-  background:linear-gradient(160deg,var(--violet),#A78BFF 55%,var(--coral));
-  display:flex;align-items:flex-end;justify-content:center;
-}
-#playerCard .photo img{
-  width:100%;height:100%;
-  object-fit:contain;object-position:bottom center; /* full cutout visible, standing on the card base */
-  filter:drop-shadow(0 10px 24px rgba(42,30,51,0.35));
-}
-#playerCard .pc-name{
-  font-family:var(--font-d);font-weight:600;font-size:12px;margin-top:10px;text-transform:uppercase;
-}
-#playerCard .pc-role{font-family:var(--font-m);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
-#playerCard .pc-lvl{
-  position:absolute;top:-14px;left:-14px;
-  background:var(--coral);color:#fff;border-radius:99px;
-  font-family:var(--font-d);font-weight:700;font-size:12px;
-  padding:9px 15px;box-shadow:0 8px 20px rgba(255,107,59,0.4);
-  transform:rotate(-8deg);
-}
-/* standalone hero photo — shown when player card is hidden */
-#heroFloatImg{
-  position:absolute;right:64px;bottom:0;z-index:2;
-  width:clamp(160px,22vw,280px);
-  pointer-events:none;
-  display:none;
-}
-#heroFloatImg img{
-  width:100%;height:auto;
-  object-fit:contain;object-position:bottom center;
-  filter:drop-shadow(0 8px 24px rgba(42,30,51,0.3));
-}
+#scrollProg{position:fixed;top:0;left:0;right:0;height:3px;z-index:200;background:linear-gradient(90deg,var(--violet),var(--coral));transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 10px rgba(255,79,139,0.7);pointer-events:none;}
+#reel{position:fixed;inset:0;z-index:300;background:rgba(8,2,5,0.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.35s;}
+#reel.open{opacity:1;pointer-events:auto;}
+.reel-box{width:min(1100px,100%);transform:scale(0.94);transition:transform 0.45s var(--ease-out);}
+#reel.open .reel-box{transform:none;}
+.reel-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px;}
+.reel-bar .mono{color:var(--muted);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.reel-bar .close{font-family:var(--font-m);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink);border:1px solid rgba(255,232,240,0.25);padding:10px 16px;border-radius:99px;flex-shrink:0;}
+.reel-bar .close:hover{background:var(--violet);border-color:var(--violet);}
+#reelVideo{width:100%;aspect-ratio:16/9;border-radius:16px;background:#000;box-shadow:0 30px 90px rgba(255,79,139,0.25);}
 
 /* ============================================================
    MARQUEE
@@ -341,7 +290,7 @@ nav .brand{
 /* ============================================================
    SECTIONS
    ============================================================ */
-section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-height:100svh;}
+section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;}
 .wrap{max-width:1440px;margin:0 auto;}
 .sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(44px,6vw,80px);gap:24px;flex-wrap:wrap;}
 .sec-head h2{
@@ -351,88 +300,87 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
 .sec-head .mono{color:var(--muted);}
 
 /* ============================================================
-   WORK — project carousel ("Neural Horizon" glass cards)
+   WORK — gallery cards (media first, info strip below)
    ============================================================ */
 .carousel{position:relative;}
 #work .track{
-  display:flex;align-items:flex-start;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;
+  display:flex;align-items:stretch;gap:22px;overflow-x:auto;overscroll-behavior-x:contain;
   scroll-snap-type:x mandatory;padding:12px 4px 26px;
   scrollbar-width:none;cursor:grab;
-}
-@media(min-width:601px){
-  #work .track{padding-bottom:56px;}
-  .card:nth-child(even){margin-top:32px;}
 }
 #work .track::-webkit-scrollbar{display:none;}
 #work .track.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none;}
 .card{
-  position:relative;flex:0 0 min(360px,78vw);aspect-ratio:4/3;
-  border-radius:10px;overflow:hidden;scroll-snap-align:center;
-  border:1px solid rgba(255,255,255,0.12);background:var(--panel);
-  cursor:pointer;transition:border-color 0.35s,box-shadow 0.35s,transform 0.35s;
+  position:relative;flex:0 0 min(420px,80vw);display:flex;flex-direction:column;
+  border-radius:16px;overflow:hidden;scroll-snap-align:center;
+  border:1px solid rgba(255,232,240,0.12);background:var(--panel);
+  cursor:pointer;transition:border-color 0.35s,box-shadow 0.35s,transform 0.35s var(--ease-out);
 }
 .card:hover{
-  border-color:rgba(0,255,194,0.55);
-  box-shadow:0 0 0 1px rgba(0,255,194,0.25),0 8px 44px rgba(0,255,194,0.10);
-  transform:translateY(-4px);
+  border-color:rgba(255,79,139,0.6);
+  box-shadow:0 0 0 1px rgba(255,79,139,0.25),0 18px 50px rgba(255,79,139,0.18);
+  transform:translateY(-6px);
 }
-.card-media{position:absolute;inset:0;}
-.card-media img{width:100%;height:100%;object-fit:cover;transition:transform 0.6s var(--ease-out);}
-.card:hover .card-media img{transform:scale(1.06);}
-.card-media::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(5,5,5,0) 42%,rgba(5,5,5,0.55) 100%);
+.card-media{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000;}
+.card-media img,.card-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 0.6s var(--ease-out),opacity 0.4s;}
+.card-media video{opacity:0;}
+.card.playing .card-media video{opacity:1;}
+.card:hover .card-media img,.card:hover .card-media video{transform:scale(1.05);}
+.card-live{
+  position:absolute;bottom:12px;left:14px;z-index:2;
+  font-family:var(--font-m);font-size:9.5px;letter-spacing:0.16em;color:#fff;
+  background:rgba(255,79,139,0.9);padding:5px 9px;border-radius:99px;transition:opacity 0.3s;
 }
+.card.playing .card-live{opacity:0;}
 .card-num{
-  position:absolute;top:14px;left:16px;z-index:2;
-  font-family:var(--font-m);font-size:11px;letter-spacing:0.14em;color:var(--mint);
-  background:rgba(5,5,5,0.45);border:1px solid rgba(255,255,255,0.12);
-  padding:6px 10px;border-radius:4px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  position:absolute;top:12px;left:14px;z-index:2;
+  font-family:var(--font-m);font-size:10.5px;letter-spacing:0.14em;color:var(--ink);
+  background:rgba(13,5,9,0.7);border:1px solid rgba(255,232,240,0.15);
+  padding:6px 10px;border-radius:99px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
 .card-arr{
-  position:absolute;top:12px;right:12px;z-index:2;
-  width:40px;height:40px;border-radius:4px;
-  display:flex;align-items:center;justify-content:center;font-size:17px;
-  color:var(--ink);background:rgba(5,5,5,0.45);border:1px solid rgba(255,255,255,0.12);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  position:absolute;top:10px;right:10px;z-index:2;
+  width:38px;height:38px;border-radius:99px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  color:var(--ink);background:rgba(13,5,9,0.7);border:1px solid rgba(255,232,240,0.15);
   transition:background 0.3s,color 0.3s,border-color 0.3s,transform 0.3s;
 }
-.card:hover .card-arr{background:var(--mint);border-color:var(--mint);color:#0d0509;transform:rotate(45deg);}
-.card-glass{
-  position:absolute;left:0;right:0;bottom:0;z-index:2;
-  padding:12px 14px 14px;
-  background:rgba(9,8,14,0.42);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border-top:1px solid rgba(255,255,255,0.12);
-}
-.card-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.card:hover .card-arr{background:var(--violet);border-color:var(--violet);color:#fff;transform:rotate(45deg);}
+.card-glass{padding:16px 18px 20px;flex:1;display:flex;flex-direction:column;}
+.card-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
 .card-chips span{
-  font-family:var(--font-m);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;
-  color:var(--mint);border:1px solid rgba(0,255,194,0.35);
-  padding:4px 8px;border-radius:2px;background:rgba(0,255,194,0.06);
+  font-family:var(--font-m);font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--violet);border:1px solid rgba(255,79,139,0.35);
+  padding:4px 8px;border-radius:99px;background:rgba(255,79,139,0.07);
 }
 .card-glass h3{
   font-family:var(--font-d);font-weight:600;text-transform:uppercase;
-  font-size:clamp(14px,1.2vw,17px);line-height:1.25;margin-bottom:5px;color:var(--ink);
+  font-size:clamp(14px,1.2vw,17px);line-height:1.25;margin-bottom:8px;color:var(--ink);
 }
-.card-glass p{color:var(--muted);font-size:11px;line-height:1.5;font-family:var(--font-m);}
+.card-glass p{color:var(--muted);font-size:13.5px;line-height:1.5;}
 .car-ui{display:flex;align-items:center;gap:24px;margin-top:18px;}
 .car-progress{flex:1;height:2px;background:var(--line);overflow:hidden;}
 .car-progress span{
-  display:block;height:100%;width:100%;background:var(--mint);
-  transform:scaleX(0);transform-origin:0 50%;transition:transform 0.12s linear;
-  box-shadow:0 0 12px rgba(0,255,194,0.8);
+  display:block;height:100%;width:100%;background:var(--violet);
+  transform:scaleX(0);transform-origin:0 50%;
+  box-shadow:0 0 12px rgba(255,79,139,0.8);
 }
 .car-nav{display:flex;gap:10px;}
 .car-nav button{
-  width:46px;height:46px;border-radius:4px;border:1px solid var(--line);
+  width:46px;height:46px;border-radius:99px;border:1px solid rgba(255,232,240,0.18);
   color:var(--ink);font-size:17px;display:flex;align-items:center;justify-content:center;
-  transition:border-color 0.3s,color 0.3s,box-shadow 0.3s;
+  transition:border-color 0.3s,color 0.3s,background 0.3s;
 }
-.car-nav button:hover{border-color:rgba(0,255,194,0.6);color:var(--mint);box-shadow:0 0 18px rgba(0,255,194,0.15);}
+.car-nav button:hover{border-color:var(--violet);background:var(--violet);color:#fff;}
+/* desktop: pinned horizontal gallery driven by vertical scroll */
+html.pin-gallery #work{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:110px;padding-bottom:60px;}
+html.pin-gallery #work .wrap{width:100%;}
+html.pin-gallery #work .sec-head{margin-bottom:40px;}
+html.pin-gallery #work .track{overflow:visible;scroll-snap-type:none;cursor:default;will-change:transform;}
+html.pin-gallery .car-nav{display:none;}
 @media(max-width:600px){
-  .card{flex:0 0 86vw;}
-  .card-glass{padding:14px 14px 16px;}
-  .card-glass p{display:none;}
+  .card{flex:0 0 84vw;}
+  .card-glass p{font-size:13px;}
 }
 
 /* ============================================================
@@ -490,18 +438,19 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
 .portrait .frame{
   position:relative;overflow:hidden;border-radius:24px;
   background:linear-gradient(160deg,var(--violet),#A78BFF 60%,var(--coral));
-  aspect-ratio:3/4;box-shadow:0 30px 70px rgba(124,92,255,0.3);
+  aspect-ratio:4/3;box-shadow:0 30px 70px rgba(255,79,139,0.25);
   display:flex;align-items:flex-end;justify-content:center;
 }
 .portrait img{
   width:100%;height:100%;
-  object-fit:cover;object-position:center top;
+  object-fit:cover;object-position:center bottom;
   filter:drop-shadow(0 12px 28px rgba(42,30,51,0.35));
 }
 .portrait .tag{
   position:absolute;left:16px;bottom:16px;
   font-family:var(--font-m);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;
-  background:var(--ink);color:#fff;padding:9px 15px;border-radius:99px;
+  background:rgba(13,5,9,0.85);color:var(--ink);padding:9px 15px;border-radius:99px;
+  border:1px solid rgba(255,232,240,0.2);
 }
 #about .bio p{color:var(--muted);margin-bottom:20px;font-size:clamp(16px,1.4vw,18px);}
 #about .bio p b{color:var(--ink);font-weight:600;}
@@ -510,7 +459,7 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
   line-height:1.35;margin-bottom:28px;
 }
 #about .lede em{font-style:normal;color:var(--violet);}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:36px 0;}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:36px 0;}
 .stats div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;}
 .stats b{display:block;font-family:var(--font-d);font-weight:600;font-size:clamp(24px,2.8vw,38px);line-height:1.1;color:var(--violet);}
 .stats span{font-family:var(--font-m);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);}
@@ -535,6 +484,20 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
 /* ============================================================
    PATH
    ============================================================ */
+/* timeline that draws itself */
+.tl{position:relative;padding-left:34px;}
+.tl::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:rgba(255,232,240,0.08);border-radius:2px;}
+.tl-fill{position:absolute;left:6px;top:0;bottom:0;width:2px;background:linear-gradient(var(--violet),var(--coral));transform-origin:top;transform:scaleY(0);box-shadow:0 0 14px rgba(255,79,139,0.7);border-radius:2px;}
+.tl .item{position:relative;}
+.tl .item::before{
+  content:'';position:absolute;left:-34px;top:40px;width:14px;height:14px;border-radius:50%;
+  background:var(--bg);border:2px solid rgba(255,232,240,0.2);transition:all 0.5s var(--ease-out);
+}
+.tl .item.lit::before{background:var(--violet);border-color:var(--violet);box-shadow:0 0 0 6px rgba(255,79,139,0.18),0 0 22px rgba(255,79,139,0.8);}
+.tl .item h3{transition:color 0.5s;}
+.tl .item:not(.lit) h3{color:rgba(255,232,240,0.55);}
+#path .hl{display:flex;gap:10px;color:var(--ink);font-weight:600;font-size:15.5px;margin:0 0 14px;line-height:1.5;}
+#path .hl span{color:var(--coral);}
 #path .item{
   display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:clamp(20px,4vw,60px);
   padding:34px 0;border-top:1px solid var(--line);
@@ -556,29 +519,30 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
    CONTACT — ink block with form
    ============================================================ */
 #contact{
-  background:var(--ink);color:#F0EBF8;
+  background:linear-gradient(160deg,#2A0C1B 0%,#1A080F 60%,#140610 100%);color:var(--ink);
+  border:1px solid rgba(255,79,139,0.25);box-shadow:0 0 0 1px rgba(255,79,139,0.05),0 40px 100px rgba(255,79,139,0.12);
   border-radius:32px;margin:0 20px 20px;padding:clamp(70px,9vw,120px) 32px;
 }
 #contact .cgrid{
   max-width:1200px;margin:0 auto;
   display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px);align-items:start;
 }
-#contact .mono{color:#A793A6;}
+#contact .mono{color:var(--violet);}
 #contact .big{
   font-family:var(--font-d);font-weight:600;text-transform:uppercase;
   font-size:clamp(28px,4.4vw,62px);line-height:1.08;margin:18px 0 24px;
 }
 #contact .big em{font-style:normal;color:var(--coral);}
-#contact .note{color:#C4B2C2;font-size:15px;max-width:420px;}
+#contact .note{color:#D9BFCB;font-size:15px;max-width:420px;}
 .form{display:flex;flex-direction:column;gap:14px;}
-.form label{font-family:var(--font-m);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#A793A6;margin-bottom:-6px;}
+.form label{font-family:var(--font-m);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#D9BFCB;margin-bottom:-6px;}
 .form input,.form textarea{
   background:rgba(255,244,236,0.06);border:1px solid rgba(255,244,236,0.18);
   border-radius:14px;padding:16px 18px;font-size:15px;color:#F0EBF8;
   outline:none;transition:border-color 0.3s,background 0.3s;resize:vertical;
 }
-.form input::placeholder,.form textarea::placeholder{color:#8F7C8E;}
-.form input:focus,.form textarea:focus{border-color:var(--violet);background:rgba(124,92,255,0.08);}
+.form input::placeholder,.form textarea::placeholder{color:#A88595;}
+.form input:focus,.form textarea:focus{border-color:var(--violet);background:rgba(255,79,139,0.08);}
 .form textarea{min-height:120px;}
 .form .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 .form .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;}
@@ -596,24 +560,26 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
 /* ============================================================
    KEYPAD — thibaut-style pressable keys
    ============================================================ */
-#keypad{padding-top:0;text-align:center;}
+#keypad{padding:36px 32px;display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:40px;}
 #keypad .mono{color:var(--muted);}
+#keypad .mono b{color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:2px 6px;border-radius:4px;margin:0 1px;font-weight:500;}
+@media (hover:none){#keypad .mono{display:none;}}
 .keys{
-  display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:28px;
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;
   perspective:600px;
 }
 .key{
   --keycol:#1E1D2B;
-  position:relative;width:84px;height:84px;border-radius:16px;
+  position:relative;width:58px;height:58px;border-radius:12px;
   background:var(--keycol);
   border:1px solid var(--line);
-  box-shadow:0 7px 0 rgba(42,30,51,0.22), 0 16px 26px rgba(42,30,51,0.16);
+  box-shadow:0 5px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.3);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
   transition:transform 0.08s ease, box-shadow 0.08s ease, background 0.2s;
   user-select:none;
 }
-.key .cap{font-family:var(--font-d);font-weight:600;font-size:20px;line-height:1;}
-.key .sub{font-family:var(--font-m);font-size:8.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);}
+.key .cap{font-family:var(--font-d);font-weight:600;font-size:16px;line-height:1;}
+.key .sub{font-family:var(--font-m);font-size:7px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);}
 .key:hover{background:var(--panel);}
 .key:active,.key.pressed{
   transform:translateY(6px);
@@ -621,14 +587,12 @@ section{position:relative;z-index:2;padding:clamp(90px,12vw,160px) 32px;min-heig
 }
 .key.violet{--keycol:var(--violet);background:var(--keycol);color:#fff;box-shadow:0 7px 0 #c41560, 0 16px 26px rgba(255,79,139,0.35);}
 .key.violet .sub{color:rgba(255,255,255,0.7);}
-.key.violet:hover{background:#6A4DFF;}
+.key.violet:hover{background:#FF6A9E;}
 .key.violet:active,.key.violet.pressed{box-shadow:0 1px 0 #c41560, 0 4px 10px rgba(255,79,139,0.3);}
 .key.coral{--keycol:var(--coral);background:var(--keycol);color:#fff;box-shadow:0 7px 0 #CC4A1F, 0 16px 26px rgba(255,107,59,0.35);}
 .key.coral .sub{color:rgba(255,255,255,0.75);}
 .key.coral:hover{background:#FF7052;}
 .key.coral:active,.key.coral.pressed{box-shadow:0 1px 0 #CC4A1F, 0 4px 10px rgba(255,107,59,0.3);}
-#keypad .tip{margin-top:26px;color:var(--muted);font-size:13px;}
-#keypad .tip b{color:var(--ink);font-weight:600;}
 
 footer{
   position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
@@ -666,26 +630,23 @@ footer a:hover{color:var(--violet);}
   /* hero */
   #hero{min-height:100svh;}
   .hud.tr,.hud.bl{display:none;}
-  #hero .inner{padding:0 24px 40px;}
-  .h-title{font-size:clamp(32px,9vw,72px);}
+  #hero .inner{padding:0 24px 40px;justify-content:flex-end;}
+  .h-title{font-size:clamp(32px,8.4vw,64px);}
+  #heroVisual{left:50%;right:auto;top:clamp(84px,12svh,120px);transform:translateX(-50%);}
+  .hv-card{height:clamp(240px,40svh,420px);}
   .h-sub{flex-direction:column;align-items:flex-start;gap:20px;}
   .h-sub p{max-width:100%;font-size:15px;}
+  .h-sub .scroll-cue{display:none;}
 
   /* portrait — clean, fully-visible slot in the upper-right */
-  #playerCard{display:none;}
-  #heroFloatImg{
-    display:block;top:clamp(70px,11vh,110px);bottom:auto;right:0;
-    width:auto;height:clamp(170px,32vh,300px);
-  }
-  #heroFloatImg img{height:100%;width:auto;}
 
   /* work */
 
 
   /* about */
   #about .grid{grid-template-columns:1fr;gap:40px;}
-  .portrait{max-width:380px;margin:0 auto;transform:none;}
-  .portrait .frame{aspect-ratio:4/5;}
+  .portrait{max-width:520px;margin:0 auto;transform:none;}
+  .portrait .frame{aspect-ratio:4/3;}
 
   /* path */
   #path .item{grid-template-columns:1fr;gap:8px;}
@@ -699,10 +660,8 @@ footer a:hover{color:var(--violet);}
   #contact .cgrid{grid-template-columns:1fr;gap:40px;}
 
   /* stats */
-  .stats{grid-template-columns:repeat(3,1fr);}
 
   /* keys */
-  .key{width:76px;height:76px;}
 }
 
 /* --- Mobile (≤600px) --- */
@@ -716,14 +675,17 @@ footer a:hover{color:var(--violet);}
   .h-title{font-size:clamp(28px,10.5vw,52px);line-height:1.05;}
   .h-title .indent{padding-left:clamp(16px,6vw,60px);}
   .hud.tl{font-size:9px;left:20px;top:80px;}
-  #heroFloatImg{top:clamp(64px,10vh,96px);height:clamp(150px,26vh,230px);}
+  .hv-card{height:clamp(200px,32svh,300px);}
+  .hv-label{font-size:9px;padding:8px 12px;bottom:12px;}
+  .h-cta .btn{padding:13px 18px;font-size:11px;}
+  .h-sub{margin-top:18px;}
+  .hud.tl{display:none;}
 
   /* work cards — full width scroll */
 
   /* about */
-  .portrait{max-width:300px;}
-  .portrait .frame{aspect-ratio:3/4;}
-  .stats{grid-template-columns:1fr;gap:12px;}
+  .stats{grid-template-columns:1fr 1fr;gap:10px;}
+  .stats div{padding:16px;}
   #about .lede{font-size:clamp(18px,5vw,24px);}
 
   /* path */
@@ -745,9 +707,9 @@ footer a:hover{color:var(--violet);}
   .btn{text-align:center;justify-content:center;}
 
   /* keypad */
-  .keys{gap:10px;}
-  .key{width:68px;height:68px;border-radius:14px;}
-  .key .cap{font-size:18px;}
+  .keys{gap:8px;}
+  .key{width:48px;height:48px;border-radius:10px;}
+  .key .sub{display:none;}
 
   /* footer */
   footer{flex-direction:column;align-items:flex-start;gap:12px;padding:24px 20px;}
@@ -757,7 +719,6 @@ footer a:hover{color:var(--violet);}
 @media (max-width:380px){
   .h-title{font-size:clamp(24px,12vw,44px);}
   .card{flex:0 0 calc(100vw - 40px);}
-  .key{width:60px;height:60px;}
   nav .brand{font-size:11px;padding:8px 12px;}
 }
 
@@ -771,6 +732,7 @@ footer a:hover{color:var(--violet);}
 
 
 <div class="grid-layer" aria-hidden="true"></div>
+<div id="scrollProg" aria-hidden="true"></div>
 <div id="cursor-dot" aria-hidden="true"></div>
 <div id="cursor-ring" aria-hidden="true"><span class="label">ENTER</span></div>
 
@@ -796,36 +758,22 @@ footer a:hover{color:var(--violet);}
 <!-- HERO -->
 <header id="hero">
   <div class="sticky-shell">
-    <div id="scan-hero" aria-hidden="true">
-      <div class="scan-grid-overlay"></div>
-      <div class="scan-wrap">
-        <img id="scanPhoto" alt="Manasi Lodha">
-        <div class="scan-line"></div>
-        <div class="scan-corner tl"></div>
-        <div class="scan-corner tr"></div>
-        <div class="scan-corner bl"></div>
-        <div class="scan-corner br"></div>
-        <div class="scan-status">IDENTITY VERIFIED</div>
+    <div id="heroVisual" aria-hidden="true">
+      <div class="hv-card">
+        <div class="hv-bg"></div>
+        <div class="hv-clip"><img id="scanPhoto" alt="Manasi Lodha"></div>
+        <span class="hv-corner tl"></span><span class="hv-corner tr"></span>
+        <span class="hv-corner bl"></span><span class="hv-corner br"></span>
+        <div class="hv-label"><span class="live"></span>Manasi Lodha <i>·</i> XR Developer</div>
+        <span class="h-tag t3"><i>◆</i>FULL-BODY IK</span>
+        <span class="h-tag t4"><i>◆</i>AI NPCS</span>
       </div>
     </div>
 
     <div class="hud tl"><span class="dot"></span>HEADSET ON · <b>PASSTHROUGH LIVE</b></div>
     <div class="hud tr">GAMEPLAY &amp; XR DEVELOPER<br>UNITY / UNREAL · LONDON<br>BATTERY 100% · GUARDIAN OFF</div>
-    <div class="hud bl">LAT 51.5072° N · LON 0.1276° W<br>// SYS_STATUS: WORLD-BUILDING</div>
     <div class="h-glow a" aria-hidden="true"></div>
     <div class="h-glow b" aria-hidden="true"></div>
-    <span class="h-tag t1" aria-hidden="true"><i>◆</i>UNITY</span>
-    <span class="h-tag t2" aria-hidden="true"><i>◆</i>UNREAL ENGINE</span>
-    <span class="h-tag t3" aria-hidden="true"><i>◆</i>FULL-BODY IK</span>
-    <span class="h-tag t4" aria-hidden="true"><i>◆</i>AI NPCS</span>
-
-    <div id="heroFloatImg" aria-hidden="true"><img id="heroFloatPhoto" alt="Manasi Lodha"></div>
-    <div id="playerCard" aria-hidden="true">
-      <span class="pc-lvl">XR DEV</span>
-      <div class="photo"><img id="heroPhoto" alt="Manasi Lodha"></div>
-      <div class="pc-name">Manasi Lodha</div>
-      <div class="pc-role">Available for hire</div>
-    </div>
 
     <div class="inner">
       <h1 class="h-title" id="heroTitle">
@@ -833,7 +781,13 @@ footer a:hover{color:var(--violet);}
         <span class="row indent"><span class="aberrate">I'll build the <span class="accent">world</span>.</span></span>
       </h1>
       <div class="h-sub">
+        <div class="h-copy">
         <p class="rv">Hi, I'm <b>Manasi Lodha</b>. I build immersive experiences in Unreal Engine and Unity — AI-driven NPCs, full-body VR embodiment, and detailed real-time environments. Lecturer in game development in London. I use this tech to tell stories.</p>
+        <div class="h-cta rv">
+          <a class="btn send" href="assets/Manasi_Lodha_CV.pdf" download="Manasi_Lodha_CV.pdf" data-hover>Download CV ↓</a>
+          <button class="btn li" id="reelBtn" data-hover><span class="play">▶</span> Watch showreel</button>
+        </div>
+        </div>
         <div class="scroll-cue rv">
           <span class="mono">Scroll to enter</span>
           <div class="bar"></div>
@@ -852,7 +806,7 @@ footer a:hover{color:var(--violet);}
 <section id="work">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="rv">Worlds<br>I've built</h2>
+      <h2 class="warp aberrate">Worlds<br>I've built</h2>
       <span class="mono rv">// 09 IMMERSIVE PROJECTS — TAP TO ENTER</span>
     </div>
     <div class="carousel">
@@ -872,7 +826,7 @@ footer a:hover{color:var(--violet);}
 <section id="about">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="rv">About</h2>
+      <h2 class="warp aberrate">About</h2>
       <span class="mono rv">// PLAYER FILE</span>
     </div>
     <div class="grid">
@@ -886,9 +840,10 @@ footer a:hover{color:var(--violet);}
         <p class="rv">Right now I teach Unreal Engine and game development as a <b>Lecturer at the University Campus of Esports</b> in London. Before that I worked as a <b>VR developer at ISRO</b> and finished my MSc in Virtual Reality at Swansea University. Teaching has made me a sharper developer — you really learn a thing once you have to explain it clearly to someone else.</p>
         <p class="rv">I'm steadily moving deeper into AR, mixed reality and digital twins. The goal is simple: projects with real impact, experiences that actually mean something.</p>
         <div class="stats rv">
-          <div><b>09</b><span>Shipped worlds</span></div>
-          <div><b>+50%</b><span>Training efficiency (Festo MR)</span></div>
-          <div><b>MSc</b><span>Virtual Reality, Swansea</span></div>
+          <div><b data-count="9" data-pad="2">09</b><span>Immersive worlds shipped</span></div>
+          <div><b data-count="50" data-pre="+" data-suf="%">+50%</b><span>Training efficiency · Festo MR</span></div>
+          <div><b data-count="1" data-suf="st">1st</b><span>Prize · NASA Space Apps (India)</span></div>
+          <div><b data-count="10" data-suf="+">10+</b><span>ISRO scientists built VR with</span></div>
         </div>
         <div class="kit rv" id="kit"></div>
         <p class="kit-hint rv">↑ These aren't just skills — <b>click one to jump into a project</b> that uses it.</p>
@@ -901,13 +856,13 @@ footer a:hover{color:var(--violet);}
 <section id="path">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="rv">The path<br>so far</h2>
+      <h2 class="warp aberrate">The path<br>so far</h2>
       <span class="mono rv">// QUEST LOG</span>
     </div>
     <h3 class="path-sub rv">Experience</h3>
-    <div id="expList"></div>
+    <div id="expList" class="tl"><span class="tl-fill"></span></div>
     <h3 class="path-sub rv" style="margin-top:56px;">Education</h3>
-    <div id="eduList"></div>
+    <div id="eduList" class="tl"><span class="tl-fill"></span></div>
     <div class="ach" id="achList"></div>
   </div>
 </section>
@@ -946,9 +901,8 @@ footer a:hover{color:var(--violet);}
 
 <!-- KEYPAD -->
 <section id="keypad">
-  <span class="mono rv">// CONTROLLER — CLICK OR USE YOUR KEYBOARD</span>
-  <div class="keys rv" id="keys"></div>
-  <p class="tip rv">Pro tip: press <b>W</b>, <b>A</b>, <b>P</b> or <b>C</b> on your keyboard to teleport around.</p>
+  <span class="mono">// Shortcuts: press <b>W</b> <b>A</b> <b>P</b> <b>C</b> to teleport</span>
+  <div class="keys" id="keys"></div>
 </section>
 
 <footer>
@@ -959,6 +913,14 @@ footer a:hover{color:var(--violet);}
     <span>London, UK</span>
   </div>
 </footer>
+
+<!-- SHOWREEL -->
+<div id="reel" role="dialog" aria-modal="true" aria-label="Showreel" data-lenis-prevent>
+  <div class="reel-box">
+    <div class="reel-bar"><span class="mono">// SHOWREEL · VAULT RAIDERS · EMPATHY MACHINE · UNREAL ANIMATION · CLIMATE VR</span><button id="reelClose" class="close" data-hover aria-label="Close showreel">Close ✕</button></div>
+    <video id="reelVideo" playsinline controls preload="none" poster="assets/previews/showreel-poster.jpg"></video>
+  </div>
+</div>
 
 <!-- CASE OVERLAY -->
 <div id="case" role="dialog" aria-modal="true" aria-label="Project case study" data-lenis-prevent>
@@ -995,10 +957,8 @@ const PORTRAIT_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAvgAAAH6CAMA
 const BASE = '';
 const A = p => BASE + p;
 
-document.getElementById('portraitImg').src = A('assets/manasi-3-cutout.png');
-document.getElementById('heroPhoto').src = A('assets/manasi-2-cutout.png');
-document.getElementById('heroFloatPhoto').src = A('assets/manasi-2-cutout.png');
-document.getElementById('scanPhoto').src = A('assets/manasi-3-cutout.png');
+document.getElementById('portraitImg').src = A('assets/manasi-about.png');
+document.getElementById('scanPhoto').src = A('assets/manasi-2-cutout.png');
 
 
 /* ============================================================
@@ -1085,22 +1045,28 @@ const KIT = [
   { icon:'🌱', label:'Educational VR',         proj:'climate' },
 ];
 const EXPERIENCE = [
-  { when:'2024 – Present', role:'Lecturer, Unreal Engine & Game Dev', org:'University Campus of Esports, London',
-    points:['Deliver the UE5 curriculum covering real-time environments, Blueprint scripting, level design and interactive systems.',
-            'Guide students through iterative development, troubleshooting Blueprint and performance issues live across several projects at once.',
-            'Translate complex engine concepts for non-technical audiences, which has sharpened my own technical mastery.'] },
+  { when:'2025 – Present', role:'Lecturer, Unreal Engine & Game Dev', org:'University Campus of Esports, London',
+    hl:'Teaching the full UE5 pipeline (gameplay programming, Blueprints, level design) while supporting many live student projects at once.',
+    points:['Deliver the UE5 curriculum covering gameplay programming, Blueprint scripting, level design and interactive systems.',
+            'Guide iterative development of gameplay projects, troubleshooting Blueprint and performance issues in real time.',
+            'Run structured delivery sessions and give hands-on technical support across multiple simultaneous student projects.',
+            'Translate complex engine concepts for non-technical audiences.'] },
   { when:'Jul – Dec 2023', role:'Virtual Reality Developer', org:'Indian Space Research Organisation (ISRO)',
-    points:['Worked with 10+ scientists to create data-driven, high-fidelity simulations deployed on VR platforms.',
-            'Built player mechanics, environment interactions and performance-optimised scenes for portable VR headsets.'] },
+    hl:'Built high-fidelity Unity VR simulations with 10+ ISRO scientists, and earned a recommendation letter from the ISRO Chair.',
+    points:['Collaborated with 10+ scientists to develop Unity VR simulations for immersive training and research.',
+            'Developed gameplay mechanics, player interactions and performance-optimised VR environments in Unity and C#.'] },
 ];
 const EDUCATION = [
   { when:'2024 – 2025', role:'MSc Virtual Reality', org:'Swansea University, UK',
-    points:['Subject Representative. Research focused on real-time XR systems and user interaction design.'] },
+    hl:'Subject Representative, appointed for academic and leadership excellence.',
+    points:['Research focus on real-time XR systems and user interaction design.',
+            'Built a VR Aquaculture Training Simulator with CSAR research scientists for lab-safety and aquatic-behaviour training (Unity, C#), using user-centred design: requirements, prototyping and user testing.'] },
   { when:'2020 – 2024', role:'B.E. Artificial Intelligence & Data Science', org:'University of Pune, India',
-    points:['Built an AI/ML prediction model for urban planning, copyright registered with the Government of India (No. L-148561/2024).'] },
+    hl:'AI/ML urban-planning prediction model, copyright registered with the Government of India.',
+    points:['Registration No. L-148561/2024.'] },
 ];
 const ACH = [
-  { k:'Award', t:'1st Prize, NASA Space Apps Challenge (State level), for an XR-based space data visualisation solution.' },
+  { k:'Award', t:'1st Prize, NASA Space Apps Challenge (India level), for an XR-based space data visualisation solution.' },
   { k:'Copyright', t:'Government of India copyright registration for an original AI/ML urban simulation system (L-148561/2024).' },
   { k:'Leadership', t:'Subject Representative for MSc VR at Swansea University, appointed for academic and leadership excellence.' },
   { k:'ISRO', t:'ISRO internship certification (2023) and a recommendation letter from the ISRO Chair.' },
@@ -1126,11 +1092,15 @@ document.getElementById('kit').addEventListener('click', e=>{
 const T = p => (typeof THUMBS !== 'undefined' && THUMBS[p.id]) ? THUMBS[p.id] : A(p.peek);
 
 const workTrack = document.getElementById('workTrack');
+const PREVIEWS = { empathy:1, vault:1, climate:1, 'unreal-anim':1 };
 workTrack.innerHTML = PROJECTS.map((p,i)=>`
-  <article class="card rv" data-i="${i}" data-hover>
-    <div class="card-media"><img src="${T(p)}" alt="${p.title}" loading="${i<3?'eager':'lazy'}"></div>
-    <span class="card-num">W_${String(i+1).padStart(2,'0')} / ${String(PROJECTS.length).padStart(2,'0')}</span>
-    <span class="card-arr">↗</span>
+  <article class="card" data-i="${i}" data-hover>
+    <div class="card-media">
+      <img src="${T(p)}" alt="${p.title}" loading="${i<3?'eager':'lazy'}">
+      ${PREVIEWS[p.id]?`<video muted loop playsinline preload="none" data-src="assets/previews/${p.id}.mp4"></video><span class="card-live">▶ PREVIEW</span>`:''}
+      <span class="card-num">W_${String(i+1).padStart(2,'0')} / ${String(PROJECTS.length).padStart(2,'0')}</span>
+      <span class="card-arr">↗</span>
+    </div>
     <div class="card-glass">
       <div class="card-chips"><span>${p.medium}</span><span>${p.engine}</span><span>${p.year}</span></div>
       <h3>${p.title}</h3>
@@ -1144,11 +1114,12 @@ function renderPathItems(arr){ return arr.map(j=>`
     <div>
       <h3>${j.role}</h3>
       <div class="org">${j.org}</div>
+      ${j.hl?`<p class="hl"><span>★</span>${j.hl}</p>`:''}
       <ul>${j.points.map(pt=>`<li>${pt}</li>`).join('')}</ul>
     </div>
   </div>`).join(''); }
-document.getElementById('expList').innerHTML = renderPathItems(EXPERIENCE);
-document.getElementById('eduList').innerHTML = renderPathItems(EDUCATION);
+document.getElementById('expList').insertAdjacentHTML('beforeend', renderPathItems(EXPERIENCE));
+document.getElementById('eduList').insertAdjacentHTML('beforeend', renderPathItems(EDUCATION));
 
 document.getElementById('achList').innerHTML = ACH.map(a=>`
   <div class="rv"><b>${a.k}</b>${a.t}</div>`).join('');
@@ -1159,14 +1130,18 @@ function runLoader(){ introAnim(); }
    SMOOTH SCROLL + REVEALS
    ============================================================ */
 let lenis = null;
-/* Lenis disabled — CSS scroll-snap handles section navigation */
 gsap.registerPlugin(ScrollTrigger);
-if (lenis) lenis.on('scroll', ScrollTrigger.update);
+if (!prefersReduced && typeof Lenis !== 'undefined'){
+  lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000));
+  gsap.ticker.lagSmoothing(0);
+}
 
 function goTo(sel){
   const el = document.querySelector(sel);
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: 0 }); else el.scrollIntoView({behavior:'smooth'});
+  if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.6 }); else el.scrollIntoView({behavior:'smooth'});
 }
 document.querySelectorAll('.side-nav a, nav .brand, #mobileNav a').forEach(a=>{
   a.addEventListener('click', e=>{
@@ -1211,6 +1186,65 @@ if (prefersReduced){
     });
   }, { threshold:0.12, rootMargin:'0px 0px -40px 0px' });
   document.querySelectorAll('.rv').forEach(el=>rvObs.observe(el));
+}
+
+/* ============================================================
+   SCROLL CHOREOGRAPHY
+   ============================================================ */
+const scrollProg = document.getElementById('scrollProg');
+ScrollTrigger.create({ start:0, end:'max', onUpdate:self=>{ scrollProg.style.transform = `scaleX(${self.progress})`; } });
+
+/* count-up stats */
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const end = +el.dataset.count, pad = +(el.dataset.pad||0), pre = el.dataset.pre||'', suf = el.dataset.suf||'';
+  const fmt = v => pre + String(Math.round(v)).padStart(pad,'0') + suf;
+  if (prefersReduced){ el.textContent = fmt(end); return; }
+  el.textContent = fmt(0);
+  const o = {v:0};
+  ScrollTrigger.create({ trigger:el, start:'top 88%', once:true,
+    onEnter:()=>gsap.to(o,{ v:end, duration:1.6, ease:'power2.out', onUpdate:()=>el.textContent = fmt(o.v) }) });
+});
+
+/* timeline items light up as the line reaches them */
+document.querySelectorAll('.tl .item').forEach(it=>{
+  ScrollTrigger.create({ trigger:it, start:'top 62%', onEnter:()=>it.classList.add('lit'), onLeaveBack:()=>it.classList.remove('lit') });
+});
+if (prefersReduced) document.querySelectorAll('.tl .item').forEach(it=>it.classList.add('lit'));
+
+/* desktop: pin the Worlds section and scroll the gallery sideways */
+const canPin = !prefersReduced && window.matchMedia('(min-width: 901px) and (hover: hover)').matches;
+let pinST = null;
+if (canPin){
+  document.documentElement.classList.add('pin-gallery');
+  const tr = document.getElementById('workTrack');
+  const dist = () => Math.max(0, tr.scrollWidth - tr.parentElement.clientWidth);
+  const tween = gsap.to(tr, { x: () => -dist(), ease:'none' });
+  pinST = ScrollTrigger.create({
+    trigger:'#work', start:'top top', end:() => '+=' + dist(), pin:true, scrub:0.8,
+    animation:tween, invalidateOnRefresh:true,
+    onUpdate:self=>{ document.getElementById('carFill').style.transform = `scaleX(${self.progress})`; }
+  });
+}
+
+if (!prefersReduced){
+  /* section titles warp in: slide + skew + chromatic split settling */
+  document.querySelectorAll('h2.warp').forEach(h=>{
+    gsap.fromTo(h, { x:-90, skewX:-14, opacity:0, '--ax':'16px', filter:'blur(8px)' },
+      { x:0, skewX:0, opacity:1, '--ax':'0px', filter:'blur(0px)', duration:1.1, ease:'expo.out',
+        scrollTrigger:{ trigger:h, start:'top 85%', toggleActions:'play none none reverse' } });
+  });
+
+  /* hero exits like taking the headset off: card tilts back, text drifts up */
+  const heroTl = gsap.timeline({ scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:0.6 } });
+  heroTl.to('.hv-card', { rotateX:22, rotateY:-8, scale:0.82, yPercent:-12, opacity:0.25, ease:'none' }, 0)
+        .to('#hero .inner', { y:-140, opacity:0, ease:'none' }, 0)
+        .to('#hero .hud', { opacity:0, ease:'none' }, 0);
+
+  /* timeline line draws with scroll */
+  document.querySelectorAll('.tl').forEach(tl=>{
+    gsap.to(tl.querySelector('.tl-fill'), { scaleY:1, ease:'none',
+      scrollTrigger:{ trigger:tl, start:'top 62%', end:'bottom 62%', scrub:true } });
+  });
 }
 
 /* ============================================================
@@ -1264,10 +1298,26 @@ function carProgress(){
   const max = workTrack.scrollWidth - workTrack.clientWidth;
   carFill.style.transform = `scaleX(${max>0 ? workTrack.scrollLeft/max : 0})`;
 }
-workTrack.addEventListener('scroll', carProgress, {passive:true});
-addEventListener('resize', carProgress);
-carProgress();
-if(!isTouch){
+workTrack.addEventListener('scroll', ()=>{ if(!pinST) carProgress(); }, {passive:true});
+addEventListener('resize', ()=>{ if(!pinST) carProgress(); });
+if(!pinST) carProgress();
+
+/* hover / in-view video previews (small clips, loaded on demand) */
+function playCard(card, on){
+  const v = card.querySelector('video'); if (!v) return;
+  if (on){ if (!v.src) v.src = A(v.dataset.src); v.play().then(()=>card.classList.add('playing')).catch(()=>{}); }
+  else { v.pause(); card.classList.remove('playing'); }
+}
+if (!isTouch){
+  workTrack.querySelectorAll('.card').forEach(c=>{
+    c.addEventListener('mouseenter', ()=>playCard(c,true));
+    c.addEventListener('mouseleave', ()=>playCard(c,false));
+  });
+} else if (!prefersReduced){
+  const vo = new IntersectionObserver(es=>es.forEach(e=>playCard(e.target, e.intersectionRatio>0.7)), { threshold:[0,0.7] });
+  workTrack.querySelectorAll('.card').forEach(c=>{ if (c.querySelector('video')) vo.observe(c); });
+}
+if(!isTouch && !pinST){
   let carDown=false,carSX=0,carSL=0;
   workTrack.addEventListener('pointerdown',e=>{carDown=true;carDragged=false;carSX=e.clientX;carSL=workTrack.scrollLeft;});
   addEventListener('pointermove',e=>{
@@ -1345,6 +1395,23 @@ caseBody.addEventListener('click', e=>{
 document.getElementById('caseClose').addEventListener('click', closeCase);
 
 /* ============================================================
+   SHOWREEL
+   ============================================================ */
+const reelEl = document.getElementById('reel'), reelVideo = document.getElementById('reelVideo');
+function openReel(){
+  if (!reelVideo.src) reelVideo.src = A('assets/previews/showreel.mp4');
+  reelEl.classList.add('open'); document.body.style.overflow='hidden'; if (lenis) lenis.stop();
+  reelVideo.currentTime = 0; reelVideo.play().catch(()=>{});
+}
+function closeReel(){
+  if (!reelEl.classList.contains('open')) return;
+  reelEl.classList.remove('open'); reelVideo.pause(); document.body.style.overflow=''; if (lenis) lenis.start();
+}
+document.getElementById('reelBtn').addEventListener('click', openReel);
+document.getElementById('reelClose').addEventListener('click', closeReel);
+reelEl.addEventListener('click', e=>{ if (e.target === reelEl) closeReel(); });
+
+/* ============================================================
    CONTACT FORM — Send opens a pre-filled email
    ============================================================ */
 document.getElementById('sendBtn').addEventListener('click', ()=>{
@@ -1392,8 +1459,8 @@ function pressKey(i){
   KEYS[i].act();
 }
 addEventListener('keydown', e=>{
-  if (e.key === 'Escape'){ closeCase(); return; }
-  if (e.target.matches('input,textarea') || caseEl.classList.contains('open')) return;
+  if (e.key === 'Escape'){ closeCase(); closeReel(); return; }
+  if (e.target.matches('input,textarea') || caseEl.classList.contains('open') || reelEl.classList.contains('open')) return;
   const map = { w:0, a:1, p:2, c:3 };
   const i = map[e.key.toLowerCase()];
   if (i !== undefined) pressKey(i);
@@ -1417,304 +1484,6 @@ if (!isTouch){
     });
   });
 }
-
-/* ============================================================
-   THREE.JS HERO — removed, replaced by VR scan portrait
-   ============================================================ */
-(function initWorld(){
-  if (true) return; /* disabled */
-  const holder = document.getElementById('world');
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0d0509, 0.045);
-  const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 100);
-  camera.position.set(0, 0.4, 4.5);
-  camera.lookAt(0, 0.9, 0);
-
-  const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, alpha:true, powerPreference:'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1 : 1.5));
-  renderer.setSize(innerWidth, innerHeight);
-  holder.appendChild(renderer.domElement);
-
-  /* lights — dramatic VR studio */
-  scene.add(new THREE.AmbientLight(0xffd6e8, 1.0));
-  const key = new THREE.DirectionalLight(0xfff0f5, 2.4);
-  key.position.set(3, 5, 6);
-  scene.add(key);
-  const rimPink = new THREE.PointLight(0xff4f8b, 20, 22);
-  rimPink.position.set(-3, 0.5, 2);
-  scene.add(rimPink);
-  const rimGold = new THREE.PointLight(0xffb347, 14, 20);
-  rimGold.position.set(4, 2, -2);
-  scene.add(rimGold);
-  const rimDeep = new THREE.PointLight(0xff0055, 10, 16);
-  rimDeep.position.set(2, -2, 3);
-  scene.add(rimDeep);
-
-  /* ---------- META QUEST 3 built from beveled shapes ---------- */
-  let quest = new THREE.Group();
-
-  const white = new THREE.MeshStandardMaterial({ color: 0xf0d8e0, roughness: 0.20, metalness: 0.18 });
-  const grey  = new THREE.MeshStandardMaterial({ color: 0xc090a8, roughness: 0.45, metalness: 0.12 });
-  const dark  = new THREE.MeshStandardMaterial({ color: 0x3d1525, roughness: 0.6,  metalness: 0.05 });
-  const lensM = new THREE.MeshStandardMaterial({ color: 0xff4f8b, roughness: 0.05, metalness: 0.9, emissive: 0x8b0030, emissiveIntensity: 0.6 });
-  const strapM= new THREE.MeshStandardMaterial({ color: 0x5a2535, roughness: 0.75, metalness: 0.0  });
-
-  /* rounded-rectangle helper */
-  function roundedRect(w, h, r){
-    const s = new THREE.Shape();
-    const x = -w/2, y = -h/2;
-    s.moveTo(x + r, y);
-    s.lineTo(x + w - r, y);  s.quadraticCurveTo(x + w, y, x + w, y + r);
-    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    s.lineTo(x + r, y + h);  s.quadraticCurveTo(x, y + h, x, y + h - r);
-    s.lineTo(x, y + r);      s.quadraticCurveTo(x, y, x + r, y);
-    return s;
-  }
-
-  /* visor — extruded rounded slab with big bevel = goggle look */
-  const visorGeo = new THREE.ExtrudeGeometry(roundedRect(2.5, 1.05, 0.5), {
-    depth: 0.45, bevelEnabled: true, bevelThickness: 0.28,
-    bevelSize: 0.16, bevelSegments: 6, curveSegments: 12,
-  });
-  visorGeo.center();
-  const visor = new THREE.Mesh(visorGeo, white);
-  /* subtle front curvature like the real Quest 3 */
-  visor.scale.set(1, 1, 1);
-  quest.add(visor);
-
-  /* dark face gasket behind */
-  const gasketGeo = new THREE.ExtrudeGeometry(roundedRect(2.3, 0.95, 0.42), {
-    depth: 0.16, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.06, bevelSegments: 3,
-  });
-  gasketGeo.center();
-  const gasket = new THREE.Mesh(gasketGeo, dark);
-  gasket.position.z = -0.5;
-  quest.add(gasket);
-
-  /* the 3 signature VERTICAL camera pills on the front */
-  [[-0.75, 0.02],[0, 0.06],[0.75, 0.02]].forEach(([x,y])=>{
-    const pillGeo = THREE.CapsuleGeometry
-      ? new THREE.CapsuleGeometry(0.085, 0.3, 4, 12)
-      : new THREE.CylinderGeometry(0.085, 0.085, 0.42, 12);
-    const pill = new THREE.Mesh(pillGeo, lensM);
-    pill.position.set(x, y, 0.55);            /* vertical orientation */
-    quest.add(pill);
-    /* small lens dot inside each pill */
-    const dotLens = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10),
-      new THREE.MeshStandardMaterial({ color: 0x3a3660, roughness: 0.1, metalness: 0.7 }));
-    dotLens.position.set(x, y + 0.12, 0.62);
-    quest.add(dotLens);
-  });
-
-  /* bottom vents / IPD wheel hint */
-  const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 16), grey);
-  wheel.rotation.x = Math.PI/2;
-  wheel.position.set(0.55, -0.62, 0.1);
-  quest.add(wheel);
-
-  /* side speaker arms */
-  const armGeo = new THREE.ExtrudeGeometry(roundedRect(0.95, 0.3, 0.14), {
-    depth: 0.1, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2,
-  });
-  armGeo.center();
-  const armL = new THREE.Mesh(armGeo, strapM);
-  armL.position.set(-1.6, 0.12, -0.4); armL.rotation.y = 0.55;
-  quest.add(armL);
-  const armR = armL.clone(); armR.position.x = 1.6; armR.rotation.y = -0.55;
-  quest.add(armR);
-
-  /* fabric head strap — flattened half torus */
-  const band = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.1, 12, 48, Math.PI), strapM);
-  band.rotation.x = Math.PI/2; band.rotation.z = Math.PI;
-  band.position.set(0, 0.12, -0.55);
-  band.scale.set(1.2, 1.6, 0.55);   /* z-scale flattens the strap like fabric */
-  quest.add(band);
-  /* top strap */
-  const topStrap = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.07, 10, 40, Math.PI), strapM);
-  topStrap.rotation.z = Math.PI;
-  topStrap.position.set(0, 0.35, -0.85);
-  topStrap.scale.set(0.6, 1.15, 1);
-  quest.add(topStrap);
-
-  quest.scale.setScalar(1.45);
-  quest.position.set(0, 0.9, 0);
-  scene.add(quest);
-  window._threeScene = scene;
-  window._questPlaceholder = quest;
-
-  /* ---------- particle dust + gizmo ring ---------- */
-  const N = isTouch ? 800 : 2000;
-  const pos = new Float32Array(N*3);
-  const col = new Float32Array(N*3);
-  const cInk = new THREE.Color(0x2a0f1a), cV = new THREE.Color(0xff4f8b), cC = new THREE.Color(0xffb347);
-  for (let i=0;i<N;i++){
-    pos[i*3]   = (Math.random()-0.5)*22;
-    pos[i*3+1] = (Math.random()-0.5)*12;
-    pos[i*3+2] = (Math.random()-0.5)*14 - 3;
-    const rn = Math.random();
-    const c = rn < 0.06 ? cC : (rn < 0.3 ? cV : cInk);
-    col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const pmat = new THREE.PointsMaterial({ size: isTouch ? 0.06 : 0.03, vertexColors:true, transparent:true, opacity:0.6, depthWrite:false, sizeAttenuation:true });
-  const dust = new THREE.Points(geo, pmat);
-  scene.add(dust);
-
-  /* scene transition colours for post-emerge */
-  const fogEnter    = new THREE.Color(0x0d0509);
-  const fogInside   = new THREE.Color(0x1a0010);
-  const ambColBase  = new THREE.Color(0xffd6e8);
-  const ambColInside= new THREE.Color(0xff4f8b);
-  const ambLight    = scene.children.find(c => c.isAmbientLight);
-
-  const ring3d = new THREE.Mesh(
-    new THREE.TorusGeometry(2.6, 0.006, 8, 120),
-    new THREE.MeshBasicMaterial({ color: 0xff4f8b, transparent:true, opacity:0.45 })
-  );
-  ring3d.rotation.x = Math.PI/2.4;
-  ring3d.position.y = 0.85;
-  scene.add(ring3d);
-
-  /* ---------- vignette overlay — "looking through lenses" ---------- */
-  const vigEl = document.createElement('div');
-  Object.assign(vigEl.style,{
-    position:'fixed',inset:'0',pointerEvents:'none',zIndex:'4',
-    background:'radial-gradient(ellipse 55% 42% at 50% 50%, transparent 0%, #000 100%)',
-    opacity:'0',transition:'opacity 0.08s'
-  });
-  document.body.appendChild(vigEl);
-
-  /* ---------- chromatic aberration — RGB split during dive ---------- */
-  const caEl = document.createElement('div');
-  Object.assign(caEl.style,{
-    position:'fixed',inset:'0',pointerEvents:'none',zIndex:'3',
-    mixBlendMode:'screen',opacity:'0',
-    background:'transparent',transition:'opacity 0.1s'
-  });
-  /* two offset color channels as pseudo elements via canvas copy are complex —
-     instead apply CSS filter directly to the Three.js canvas for the effect */
-  document.body.appendChild(caEl);
-
-  /* ---------- motion: 4-phase scroll journey ---------- */
-  let tmx = 0, tmy = 0, cmx = 0, cmy = 0, scrollP = 0;
-  if (!isTouch){
-    addEventListener('mousemove', e=>{
-      tmx = (e.clientX/innerWidth - 0.5);
-      tmy = (e.clientY/innerHeight - 0.5);
-    });
-  }
-  const heroInner = document.querySelector('#hero .inner');
-  const heroHuds = document.querySelectorAll('#hero .hud, #playerCard');
-
-  let _heroScrollZone = 1;
-  function getScrollZone(){ return Math.max(1, (document.getElementById('hero').offsetHeight - innerHeight)); }
-  _heroScrollZone = getScrollZone();
-  addEventListener('resize', ()=>{ _heroScrollZone = getScrollZone(); }, { passive:true });
-
-  /* easing helpers */
-  function sm(x){ return x*x*(3-2*x); }
-  function remap(v,a,b){ return Math.max(0, Math.min(1, (v-a)/(b-a))); }
-
-  const clock = new THREE.Clock();
-  let running = true;
-  function frame(){
-    requestAnimationFrame(frame);
-    if (!running) return;
-    const t = clock.getElapsedTime();
-    cmx += (tmx - cmx)*0.05; cmy += (tmy - cmy)*0.05;
-
-    scrollP = Math.min(1, scrollY / _heroScrollZone);
-    const p = scrollP;
-    /* per-phase progress (each 0→1 over its slice) */
-    const p0 = sm(remap(p, 0,    0.25));  /* float + idle */
-    const p1 = sm(remap(p, 0.25, 0.5 ));  /* headset turns to face you */
-    const p2 = sm(remap(p, 0.5,  0.75));  /* camera dives through lenses */
-    const p3 = sm(remap(p, 0.75, 1.0 ));  /* emerge + zoom back out */
-
-    /* mouse-follow fades as you approach then returns after emerging */
-    const follow = 1 - p1 - p2 * (1 - p3);
-    quest.rotation.y = (cmx * 1.1 + Math.sin(t*0.5)*0.12) * Math.max(0, follow);
-    quest.rotation.x = (cmy * 0.55 + Math.sin(t*0.8)*0.05) * Math.max(0, follow);
-    quest.position.y = 0.9 + Math.sin(t*1.1)*0.12 * Math.max(0, 1 - p1);
-
-    /* phase 1: headset slowly squares up to face camera */
-    quest.rotation.y += -quest.rotation.y * p1;
-
-    /* camera journey across all 4 phases */
-    let camZ, camFov;
-    if (p < 0.5){
-      /* phases 0+1: headset turns to face — camera holds close at z=4.5 */
-      camZ   = 4.5 - p1 * 3.2;   /* drifts from 4.5 → 1.3 during approach */
-      camFov = 55 - p1 * 5;       /* slight zoom */
-    } else if (p < 0.75){
-      /* phase 2: dive from 1.3 through the visor to -0.8 */
-      camZ   = 1.3 - p2 * 2.1;
-      camFov = 50 + p2 * 38;      /* wide fisheye at peak dive */
-    } else {
-      /* phase 3: emerge — pull back to 4.0, FOV normalises */
-      camZ   = -0.8 + p3 * 4.8;
-      camFov = 88  - p3 * 33;
-    }
-    camera.position.z = camZ;
-    camera.position.y = 0.4 + sm(remap(p, 0.5, 0.75)) * 0.4 - p3 * 0.2;
-    camera.fov = camFov;
-    camera.updateProjectionMatrix();
-
-    /* vignette peaks at center of dive, gone on emerge */
-    const vigPeak = p < 0.5 ? 0 : (p < 0.75 ? Math.sin(p2 * Math.PI) : 0);
-    vigEl.style.opacity = vigPeak * 0.94;
-
-    /* chromatic aberration on the canvas — peaks at dive entry */
-    const caStrength = Math.sin(sm(remap(p, 0.42, 0.68)) * Math.PI) * 3.5;
-    renderer.domElement.style.filter = caStrength > 0.05
-      ? `contrast(1.08) saturate(1.1) blur(${caStrength * 0.08}px)`
-      : '';
-
-    /* post-emerge scene transformation — deeper purple inside the world */
-    if(scene.fog){
-      scene.fog.color.lerpColors(fogEnter, fogInside, p3);
-      scene.fog.density = 0.045 + p3 * 0.015;
-    }
-    if(ambLight){
-      ambLight.color.lerpColors(ambColBase, ambColInside, p3);
-      ambLight.intensity = 1.15 + p3 * 0.6;
-    }
-
-    ring3d.rotation.z = t*0.1;
-    ring3d.position.y = quest.position.y;
-    ring3d.material.opacity = 0.45 * Math.max(0, 1 - p1*2);
-    dust.rotation.y = t*0.02 + cmx*0.2;
-    /* particles fade out during dive, fade back in on emerge with more opacity */
-    pmat.opacity = 0.6 * (1 - sm(remap(p, 0.45, 0.75)) + sm(remap(p, 0.75, 1.0)) * 0.85);
-
-    /* hero text + HUD fade out entering, then page content takes over */
-    const textFade = Math.max(0, 1 - sm(remap(p, 0.2, 0.55)));
-    if (heroInner) heroInner.style.opacity = textFade;
-    heroHuds.forEach(h=>h.style.opacity = textFade);
-
-    /* swap in real GLTF model once loaded */
-    if(window._questModel){ quest = window._questModel; window._questModel = null; }
-
-    renderer.render(scene, camera);
-  }
-  if (prefersReduced){ renderer.render(scene, camera); }
-  else frame();
-
-  new IntersectionObserver(entries=>{
-    running = entries[0].isIntersecting && !prefersReduced;
-    if (!running) renderer.domElement.style.visibility = 'hidden';
-    else renderer.domElement.style.visibility = '';
-  }, { threshold: 0.01 }).observe(holder);
-
-  addEventListener('resize', ()=>{
-    camera.aspect = innerWidth/innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-    _heroScrollZone = getScrollZone();
-  });
-})();
 
 runLoader();
 </script>
