@@ -1265,18 +1265,20 @@ function teleport(i){
   closeMobileNav();
   if (prefersReduced){ setActive(i); ScrollTrigger.refresh(); return; }
   busy = true; lastTp = performance.now(); rhHint.classList.remove('show');
-  const dir = i > cur ? 1 : -1;
+  const fwd = i > cur;
   const outgoing = ROOMS[cur], incoming = ROOMS[i];
-  gsap.set([outgoing, incoming], { willChange:'transform,opacity' });
-  const tl = gsap.timeline({ onComplete:()=>{
-    gsap.set([outgoing, incoming], { clearProps:'willChange' });
-    busy = false; lastTp = performance.now(); ScrollTrigger.refresh(); updateHud();
-  } });
-  tl.to(outgoing, { opacity:0, y:-40*dir, duration:0.32, ease:'power2.in' })
-    .to(tpBlink, { opacity:1, duration:0.32, ease:'power1.in' }, 0)
-    .add(()=>{ gsap.set(outgoing, { clearProps:'opacity,transform' }); setActive(i); })
-    .fromTo(incoming, { opacity:0, y:50*dir }, { opacity:1, y:0, duration:0.6, ease:'power3.out', clearProps:'opacity,transform' })
-    .to(tpBlink, { opacity:0, duration:0.5, ease:'power1.out' }, '<');
+  setActive(i);                          /* incoming becomes the active room… */
+  outgoing.classList.add('on');          /* …but the old one stays visible while it zooms away */
+  gsap.set(outgoing, { zIndex:2, willChange:'transform,opacity' });
+  gsap.set(incoming, { zIndex:3, willChange:'transform,opacity', opacity:0, scale: fwd ? 0.9 : 1.1, transformOrigin:'50% 45%' });
+  gsap.timeline({ onComplete:()=>{
+      outgoing.classList.remove('on');
+      gsap.set([outgoing, incoming], { clearProps:'opacity,transform,zIndex,willChange,transformOrigin' });
+      busy = false; lastTp = performance.now(); ScrollTrigger.refresh(); updateHud();
+    } })
+    .to(outgoing, { scale: fwd ? 1.14 : 0.86, duration:0.45, ease:'power2.in', transformOrigin:'50% 45%' }, 0)
+    .to(outgoing, { opacity:0, duration:0.3, ease:'power1.out' }, 0)
+    .to(incoming, { opacity:1, scale:1, duration:0.65, ease:'power3.out' }, 0.2);
 }
 function goTo(sel){ const i = ROOM_OF[sel]; if (i !== undefined) teleport(i); }
 document.querySelectorAll('.side-nav a, nav .brand, #mobileNav a').forEach(a=>{
@@ -1314,7 +1316,7 @@ addEventListener('wheel', e=>{
   if (!edgeState(dir)){ edgeSince = 0; wheelAcc = 0; return; }
   if (edgeDir !== dir || !edgeSince){ edgeDir = dir; edgeSince = now; wheelAcc = 0; }
   /* must already be resting at the edge, then push a little further */
-  if (now - edgeSince < ((roomScrollable(ROOMS[cur]) || cur === 1) ? 420 : 0)) return;
+  if (now - edgeSince < ((roomScrollable(ROOMS[cur]) || cur === 1) ? 280 : 0)) return;
   wheelAcc += Math.abs(dy);
   if (wheelAcc > 60){ wheelAcc = 0; edgeSince = 0; teleport(cur + dir); }
 }, { passive:false });
