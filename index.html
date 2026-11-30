@@ -279,7 +279,7 @@ nav .brand{
 html.rooms,html.rooms body{height:100%;overflow:hidden;}
 .room{position:fixed;inset:0;z-index:2;overflow-y:auto;overflow-x:hidden;display:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,79,139,0.4) transparent;}
 .room.on{display:block;}
-#room-1 #work,#room-2 #about,#room-3 #path{min-height:100svh;}
+#room-2 #about,#room-3 #path{min-height:100svh;}
 #room-1{display:none;}
 #room-1.on{display:flex;flex-direction:column;}
 #room-1 #work{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:96px;padding-bottom:40px;}
@@ -1239,8 +1239,8 @@ pads.innerHTML = ROOMS.map((r,i)=>`<button data-r="${i}" aria-label="Teleport to
 pads.addEventListener('click', e=>{ const b=e.target.closest('[data-r]'); if(b) teleport(+b.dataset.r); });
 
 function roomScrollable(r){ return r.scrollHeight - r.clientHeight > 4; }
-function atBottom(r){ return r.scrollTop + r.clientHeight >= r.scrollHeight - 3; }
-function atTop(r){ return r.scrollTop <= 2; }
+function atBottom(r){ return r.scrollTop + r.clientHeight >= r.scrollHeight - 6; }
+function atTop(r){ return r.scrollTop <= 6; }
 function updateHud(){
   const r = ROOMS[cur]; if (!r) return;
   const inRoom = roomScrollable(r) ? r.scrollTop/(r.scrollHeight-r.clientHeight) : 1;
@@ -1250,13 +1250,23 @@ function updateHud(){
   rhHint.classList.toggle('show', show);
   if (show) rhHintTxt.textContent = (isTouch ? 'Swipe up' : 'Scroll') + ' to teleport → ' + ROOMS[cur+1].dataset.label;
 }
-function setActive(i){
+let land = null;
+function applyLand(){
+  if (!land) return;
+  land.room.scrollTop = land.top;
+  if (land.left !== null) track.scrollLeft = land.left;
+}
+function setActive(i, fromBelow){
   ROOMS.forEach((r,k)=>r.classList.toggle('on', k===i));
   cur = i; seen.add(i);
   pads.querySelectorAll('button').forEach((b,k)=>{ b.classList.toggle('on',k===i); b.classList.toggle('seen',seen.has(k)); });
   const id = ['#hero','#work','#about','#path','#contact'][i];
   document.querySelectorAll('.side-nav a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')===id));
-  ROOMS[i].scrollTop = 0;
+  smoothStop();
+  land = { room: ROOMS[i], top: fromBelow ? ROOMS[i].scrollHeight : 0,
+           left: i === 1 && fromBelow && !isTouch ? track.scrollWidth : (i === 1 ? 0 : null) };
+  applyLand();
+  requestAnimationFrame(()=>{ applyLand(); requestAnimationFrame(applyLand); });
   updateHud();
   onEnterRoom(i);
 }
@@ -1267,14 +1277,16 @@ function teleport(i){
   busy = true; lastTp = performance.now(); rhHint.classList.remove('show');
   const fwd = i > cur;
   const outgoing = ROOMS[cur], incoming = ROOMS[i];
-  setActive(i);                          /* incoming becomes the active room… */
+  setActive(i, !fwd);                    /* incoming becomes the active room… */
   outgoing.classList.add('on');          /* …but the old one stays visible while it zooms away */
   gsap.set(outgoing, { zIndex:2, willChange:'transform,opacity' });
   gsap.set(incoming, { zIndex:3, willChange:'transform,opacity', opacity:0, scale: fwd ? 0.9 : 1.1, transformOrigin:'50% 45%' });
   gsap.timeline({ onComplete:()=>{
       outgoing.classList.remove('on');
       gsap.set([outgoing, incoming], { clearProps:'opacity,transform,zIndex,willChange,transformOrigin' });
-      busy = false; lastTp = performance.now(); ScrollTrigger.refresh(); updateHud();
+      ScrollTrigger.refresh();
+      applyLand(); land = null;
+      busy = false; lastTp = performance.now(); updateHud();
     } })
     .to(outgoing, { scale: fwd ? 1.14 : 0.86, duration:0.45, ease:'power2.in', transformOrigin:'50% 45%' }, 0)
     .to(outgoing, { opacity:0, duration:0.3, ease:'power1.out' }, 0)
@@ -1299,24 +1311,61 @@ function edgeState(dir){
 }
 const track = document.getElementById('workTrack');
 if (!isTouch) track.style.scrollSnapType = 'none';
-addEventListener('wheel', e=>{
-  if (overlayOpen() || busy) return;
-  const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
-  if (!dy) return;
-  /* Worlds room: vertical wheel drives the gallery sideways first */
-  if (cur === 1 && !isTouch){
-    const max = track.scrollWidth - track.clientWidth;
-    if ((dy > 0 && track.scrollLeft < max - 2) || (dy < 0 && track.scrollLeft > 2)){
-      e.preventDefault(); track.scrollLeft += dy; edgeSince = 0; wheelAcc = 0; return;
-    }
+/* eased wheel scrolling — rooms scroll vertically, the Worlds gallery sideways */
+const smooth = { el:null, prop:'scrollTop', target:0, raf:0 };
+function smoothTo(el, prop, target){
+  const max = prop === 'scrollTop' ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+  if (smooth.el !== el || smooth.prop !== prop){ smooth.el = el; smooth.prop = prop; smooth.target = el[prop]; }
+  smooth.target = Math.max(0, Math.min(max, target));
+  if (!smooth.raf){
+    let last = performance.now();
+    const step = now => {
+      const dt = Math.max(8, Math.min(48, now - last)); last = now;
+      const k = 1 - Math.pow(1 - 0.14, dt / 16.67);          /* frame-rate independent ease */
+      const curV = smooth.el[smooth.prop], diff = smooth.target - curV;
+      if (Math.abs(diff) < 1){ smooth.el[smooth.prop] = smooth.target; smooth.raf = 0; return; }
+      smooth.el[smooth.prop] = curV + diff * k;
+      /* browsers stop a sub-pixel short of the real end — treat "didn't move" as arrived */
+      if (Math.abs(smooth.el[smooth.prop] - curV) < 0.1 && Math.abs(diff * k) >= 0.1){ smooth.target = smooth.el[smooth.prop]; smooth.raf = 0; return; }
+      smooth.raf = requestAnimationFrame(step);
+    };
+    smooth.raf = requestAnimationFrame(step);
   }
+}
+function smoothStop(){ if (smooth.raf) cancelAnimationFrame(smooth.raf); smooth.raf = 0; smooth.el = null; }
+const pending = (el, prop) => smooth.el === el && smooth.prop === prop ? smooth.target : el[prop];
+
+addEventListener('wheel', e=>{
+  if (overlayOpen()) return;
+  if (busy){ e.preventDefault(); return; }
+  if (e.ctrlKey) return;                                    /* pinch-zoom */
+  let dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
+  if (!dy) return;
+  if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= innerHeight;
   const dir = Math.sign(dy);
   const now = performance.now();
-  if (now - lastTp < 900){ e.preventDefault(); return; }   /* swallow trackpad momentum right after a jump */
-  if (!edgeState(dir)){ edgeSince = 0; wheelAcc = 0; return; }
+  if (now - lastTp < 700){ e.preventDefault(); return; }   /* swallow trackpad momentum right after a jump */
+  const r = ROOMS[cur];
+  /* Worlds room: vertical wheel drives the gallery sideways first */
+  if (cur === 1 && !isTouch){
+    const max = track.scrollWidth - track.clientWidth, t = pending(track, 'scrollLeft');
+    if ((dir > 0 && t < max - 6) || (dir < 0 && t > 6)){
+      e.preventDefault(); smoothTo(track, 'scrollLeft', t + dy * 1.2); edgeSince = 0; wheelAcc = 0; return;
+    }
+  }
+  /* scroll inside a tall room */
+  if (roomScrollable(r)){
+    const max = r.scrollHeight - r.clientHeight, t = pending(r, 'scrollTop');
+    if ((dir > 0 && t < max - 6) || (dir < 0 && t > 6)){
+      e.preventDefault(); smoothTo(r, 'scrollTop', t + dy); edgeSince = 0; wheelAcc = 0; return;
+    }
+  }
+  e.preventDefault();
+  if (smooth.raf) return;                                   /* still gliding to the edge */
+  if (!edgeState(dir) && !(cur === 1 && !roomScrollable(r))){ edgeSince = 0; wheelAcc = 0; return; }
   if (edgeDir !== dir || !edgeSince){ edgeDir = dir; edgeSince = now; wheelAcc = 0; }
-  /* must already be resting at the edge, then push a little further */
-  if (now - edgeSince < ((roomScrollable(ROOMS[cur]) || cur === 1) ? 280 : 0)) return;
+  /* resting at the edge: a short extra push teleports */
+  if (now - edgeSince < ((roomScrollable(r) || cur === 1) ? 220 : 0)) return;
   wheelAcc += Math.abs(dy);
   if (wheelAcc > 60){ wheelAcc = 0; edgeSince = 0; teleport(cur + dir); }
 }, { passive:false });
